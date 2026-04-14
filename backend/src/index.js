@@ -8,6 +8,17 @@ const path = require('path');
 // Load environment variables
 dotenv.config();
 
+// Import routes
+const authRoutes = require('./routes/authRoutes');
+const superAdminRoutes = require('./routes/superAdminRoutes');
+const menuRoutes = require('./routes/menuRoutes');
+const tableRoutes = require('./routes/tableRoutes');
+const staffRoutes = require('./routes/staffRoutes');
+const orderRoutes = require('./routes/orderRoutes');
+const customerRoutes = require('./routes/customerRoutes');
+const feedbackRoutes = require('./routes/feedbackRoutes');
+const analyticsRoutes = require('./routes/analyticsRoutes');
+
 // Create Express app
 const app = express();
 
@@ -36,40 +47,62 @@ app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 app.set('io', io);
 
 // Socket.io connection handler
-io.on('connection', (socket) => {
+io.on('connection', function(socket) {
   console.log('New client connected:', socket.id);
 
-  socket.on('join_restaurant', (restaurantId) => {
+  socket.on('join_restaurant', function(restaurantId) {
     socket.join('restaurant_' + restaurantId);
     console.log('Client joined restaurant room: ' + restaurantId);
   });
 
-  socket.on('join_kitchen', (restaurantId) => {
+  socket.on('join_kitchen', function(restaurantId) {
     socket.join('kitchen_' + restaurantId);
     console.log('Client joined kitchen room: ' + restaurantId);
   });
 
-  socket.on('join_order', (orderId) => {
+  socket.on('join_order', function(orderId) {
     socket.join('order_' + orderId);
     console.log('Client joined order room: ' + orderId);
   });
 
-  socket.on('disconnect', () => {
+  socket.on('disconnect', function() {
     console.log('Client disconnected:', socket.id);
   });
 });
 
-// Test route to confirm server is running
+// API Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/super-admin', superAdminRoutes);
+app.use('/api/menu', menuRoutes);
+app.use('/api/tables', tableRoutes);
+app.use('/api/staff', staffRoutes);
+app.use('/api/orders', orderRoutes);
+app.use('/api/customer', customerRoutes);
+app.use('/api/feedback', feedbackRoutes);
+app.use('/api/analytics', analyticsRoutes);
+
+// Test route
 app.get('/', function(req, res) {
   res.json({
     success: true,
     message: 'Welcome to Foodie TZ API!',
     version: '1.0.0',
-    status: 'Server is running perfectly!'
+    status: 'Server is running perfectly!',
+    endpoints: {
+      auth: '/api/auth',
+      superAdmin: '/api/super-admin',
+      menu: '/api/menu',
+      tables: '/api/tables',
+      staff: '/api/staff',
+      orders: '/api/orders',
+      customer: '/api/customer',
+      feedback: '/api/feedback',
+      analytics: '/api/analytics'
+    }
   });
 });
 
-// Health check route
+// Health check
 app.get('/health', function(req, res) {
   res.json({
     success: true,
@@ -79,15 +112,15 @@ app.get('/health', function(req, res) {
   });
 });
 
-// Handle routes that do not exist
-app.use(function(req, res, next) {
+// Handle 404
+app.use(function(req, res) {
   res.status(404).json({
     success: false,
     message: 'Route not found'
   });
 });
 
-// Global error handler
+// Error handler
 app.use(function(err, req, res, next) {
   console.error('Error:', err.message);
   res.status(err.status || 500).json({
@@ -96,7 +129,7 @@ app.use(function(err, req, res, next) {
   });
 });
 
-// Start the server
+// Start server
 var PORT = process.env.PORT || 5000;
 server.listen(PORT, function() {
   console.log('========================================');
@@ -104,5 +137,29 @@ server.listen(PORT, function() {
   console.log('Server running on port ' + PORT);
   console.log('Environment: ' + process.env.NODE_ENV);
   console.log('Socket.io ready for real time!');
+  console.log('');
+  console.log('API Endpoints:');
+  console.log('  Auth:       /api/auth');
+  console.log('  Super Admin:/api/super-admin');
+  console.log('  Menu:       /api/menu');
+  console.log('  Tables:     /api/tables');
+  console.log('  Staff:      /api/staff');
+  console.log('  Orders:     /api/orders');
+  console.log('  Customer:   /api/customer');
+  console.log('  Feedback:   /api/feedback');
+  console.log('  Analytics:  /api/analytics');
   console.log('========================================');
 });
+
+dotenv.config();
+
+// Connect to database
+const prisma = require('./config/database');
+prisma.$connect()
+  .then(function() {
+    console.log('✅ Database connected successfully!');
+  })
+  .catch(function(error) {
+    console.error('❌ Database connection failed:', error.message);
+    process.exit(1);
+  });
