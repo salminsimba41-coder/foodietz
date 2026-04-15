@@ -12,6 +12,9 @@ import SearchBar from '../../../../components/customer/SearchBar';
 import MenuCard from '../../../../components/customer/MenuCard';
 import CartBar from '../../../../components/customer/CartBar';
 import CartPanel from '../../../../components/customer/CartPanel';
+import OrderConfirmation from '../../../../components/customer/OrderConfirmation';
+import OrderTracking from '../../../../components/customer/OrderTracking';
+import FeedbackForm from '../../../../components/customer/FeedbackForm';
 import toast from 'react-hot-toast';
 
 function MenuPageContent() {
@@ -19,6 +22,8 @@ function MenuPageContent() {
   var restaurantId = params.restaurantId;
   var tableId = params.tableId;
 
+  // Page states: menu, confirmation, tracking, feedback
+  var [currentPage, setCurrentPage] = useState('menu');
   var [loading, setLoading] = useState(true);
   var [showLoading, setShowLoading] = useState(true);
   var [restaurant, setRestaurant] = useState(null);
@@ -29,10 +34,9 @@ function MenuPageContent() {
   var [selectedCategory, setSelectedCategory] = useState('ALL');
   var [searchQuery, setSearchQuery] = useState('');
   var [isCartOpen, setIsCartOpen] = useState(false);
-  var [orderPlaced, setOrderPlaced] = useState(null);
+  var [currentOrder, setCurrentOrder] = useState(null);
   var [error, setError] = useState(null);
 
-  // Get time based greeting
   function getGreeting() {
     var hour = new Date().getHours();
     if (hour < 12) return 'Good Morning 👋';
@@ -40,7 +44,6 @@ function MenuPageContent() {
     return 'Good Evening 👋';
   }
 
-  // Fetch restaurant and menu data
   useEffect(function() {
     async function fetchData() {
       try {
@@ -64,7 +67,6 @@ function MenuPageContent() {
     fetchData();
   }, [restaurantId, tableId]);
 
-  // Filter items by category and search
   useEffect(function() {
     var filtered = menuItems;
 
@@ -89,16 +91,22 @@ function MenuPageContent() {
     setShowLoading(false);
   }, []);
 
-  function handleCategorySelect(category) {
-    setSelectedCategory(category);
-  }
-
-  function handleSearch(query) {
-    setSearchQuery(query);
-  }
-
   function handleOrderPlaced(order) {
-    setOrderPlaced(order);
+    setCurrentOrder(order);
+    setCurrentPage('confirmation');
+  }
+
+  function handleTrackOrder() {
+    setCurrentPage('tracking');
+  }
+
+  function handleShowFeedback() {
+    setCurrentPage('feedback');
+  }
+
+  function handleFeedbackComplete() {
+    setCurrentPage('menu');
+    setCurrentOrder(null);
   }
 
   // Show loading screen
@@ -119,30 +127,19 @@ function MenuPageContent() {
     );
   }
 
-  // Show order tracking if order was placed
-  if (orderPlaced) {
-    return (
-      <div className="min-h-screen bg-bg-main px-6 py-8">
-        <div className="text-center">
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ type: 'spring', stiffness: 200 }}
-          >
-            <span className="text-6xl">✅</span>
-          </motion.div>
-          <h2 className="font-poppins font-bold text-2xl text-dark-text mt-4">Order Placed! 🎉</h2>
-          <p className="text-light-text mt-2">Order #{orderPlaced.orderNumber}</p>
-          <p className="text-light-text">Table: {orderPlaced.table.name}</p>
-          <p className="text-primary font-bold mt-2">
-            Estimated Time: ~{orderPlaced.estimatedTime} min
-          </p>
-          <p className="text-light-text text-sm mt-4">
-            Your food is being prepared! Stay at your table.
-          </p>
-        </div>
-      </div>
-    );
+  // Show order confirmation
+  if (currentPage === 'confirmation' && currentOrder) {
+    return <OrderConfirmation order={currentOrder} onContinue={handleTrackOrder} />;
+  }
+
+  // Show order tracking
+  if (currentPage === 'tracking' && currentOrder) {
+    return <OrderTracking order={currentOrder} onFeedback={handleShowFeedback} />;
+  }
+
+  // Show feedback form
+  if (currentPage === 'feedback' && currentOrder) {
+    return <FeedbackForm orderId={currentOrder.id} onComplete={handleFeedbackComplete} />;
   }
 
   // Show loading state
@@ -162,114 +159,216 @@ function MenuPageContent() {
     );
   }
 
+  // Show premium menu page
   return (
     <div className="min-h-screen bg-bg-main pb-24">
-      {/* Restaurant Header */}
-      <div className="relative h-48 overflow-hidden">
+      {/* Layer 1 - Restaurant Banner */}
+      <div className="relative h-64 overflow-hidden">
         {restaurant.banner ? (
-          <img
-            src={restaurant.banner}
-            alt={restaurant.name}
-            className="w-full h-full object-cover"
-          />
+          <>
+            <img 
+              src={restaurant.banner} 
+              alt={restaurant.name} 
+              className="w-full h-full object-cover filter brightness-75" 
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+          </>
         ) : (
-          <div className="w-full h-full gradient-orange" />
+          <div className="w-full h-full gradient-orange">
+            <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+          </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
 
-        {/* Restaurant Info Overlay */}
         <div className="absolute bottom-0 left-0 right-0 p-6">
           <motion.div
-            initial={{ y: 20, opacity: 0 }}
+            initial={{ y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.2 }}
+            transition={{ duration: 0.8, ease: 'easeOut' }}
+            className="flex items-end gap-4"
           >
             {restaurant.logo && (
-              <img
-                src={restaurant.logo}
-                alt="logo"
-                className="w-12 h-12 rounded-full border-2 border-white mb-2"
+              <motion.img 
+                src={restaurant.logo} 
+                alt="logo" 
+                className="w-16 h-16 rounded-full border-3 border-white shadow-lg"
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ delay: 0.3, type: 'spring' }}
               />
             )}
-            <h1 className="font-poppins font-bold text-2xl text-white">
-              {restaurant.name}
-            </h1>
-            <p className="text-white/80 text-sm">{restaurant.type}</p>
-            <div className="flex items-center gap-2 mt-1">
-              <div className="flex items-center gap-1 text-yellow-400">
-                <FiStar size={14} fill="currentColor" />
-                <span className="text-white text-sm font-medium">
-                  {restaurant.rating.toFixed(1)}
-                </span>
-              </div>
-              <span className="text-white/60 text-sm">
-                ({restaurant.totalRatings} reviews)
-              </span>
-              <span className="text-white/60 text-sm">•</span>
-              <span className="text-white/80 text-sm">
-                📍 {table.name}
-              </span>
+            <div className="flex-1">
+              <motion.h1 
+                className="font-poppins font-bold text-3xl text-white mb-1"
+                initial={{ x: -20, opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }}
+                transition={{ delay: 0.4 }}
+              >
+                {restaurant.name}
+              </motion.h1>
+              <motion.p 
+                className="text-white/90 text-medium mb-2"
+                initial={{ x: -20, opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }}
+                transition={{ delay: 0.5 }}
+              >
+                {restaurant.type}
+              </motion.p>
+              <motion.div 
+                className="flex items-center gap-3"
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.6 }}
+              >
+                <div className="flex items-center gap-1 bg-white/20 px-2 py-1 rounded-full">
+                  <span className="text-yellow-300 text-lg">⭐</span>
+                  <span className="text-white font-medium">{restaurant.rating.toFixed(1)}</span>
+                </div>
+                <div className="flex items-center gap-1 bg-white/20 px-3 py-1 rounded-full">
+                  <span className="text-white/80">📍</span>
+                  <span className="text-white font-medium">{table.name}</span>
+                </div>
+              </motion.div>
             </div>
           </motion.div>
         </div>
       </div>
 
-      {/* Greeting and Search */}
-      <div className="px-6 pt-6">
-        <motion.div
+      {/* Layer 2 - Welcome & Search */}
+      <div className="px-6 pt-8">
+        <motion.div 
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.3 }}
+          transition={{ delay: 0.7, duration: 0.6 }}
+          className="mb-6"
         >
-          <h2 className="font-poppins font-semibold text-xl text-dark-text">
+          <h2 className="font-poppins font-bold text-2xl text-dark-text mb-2">
             {getGreeting()}
           </h2>
-          <p className="text-light-text text-sm mt-1">
+          <p className="font-inter text-light-text text-lg">
             What would you like to eat today?
           </p>
         </motion.div>
 
-        {/* Search Bar */}
-        <motion.div
-          className="mt-4"
+        <motion.div 
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.4 }}
+          transition={{ delay: 0.8, duration: 0.6 }}
         >
-          <SearchBar onSearch={handleSearch} />
+          <div className="relative">
+            <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+              <span className="text-light-text text-xl">🔍</span>
+            </div>
+            <input
+              type="text"
+              placeholder="Search menu..."
+              value={searchQuery}
+              onChange={function(e) { setSearchQuery(e.target.value); }}
+              className="w-full pl-12 pr-4 py-4 bg-white border border-gray-200 rounded-2xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary font-inter text-dark-text placeholder-light-text transition-all duration-200"
+            />
+          </div>
         </motion.div>
       </div>
 
-      {/* Category Filter */}
-      <div className="px-6">
-        <CategoryFilter
-          categories={categories}
-          selected={selectedCategory}
-          onSelect={handleCategorySelect}
-        />
+      {/* Layer 3 - Quick Category Filter */}
+      <div className="px-6 mt-8">
+        <motion.div
+          initial={{ y: 20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.9, duration: 0.6 }}
+        >
+          <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+            {categories.map(function(category, index) {
+              var categoryIcons = {
+                'Breakfast': '🍳',
+                'Main': '🍕',
+                'Drinks': '🥤',
+                'Desserts': '🍰',
+                'Salads': '🥗',
+                'Soups': '🍲'
+              };
+              
+              var icon = categoryIcons[category] || '🍽️';
+              var isSelected = selectedCategory === category;
+              
+              return (
+                <motion.button
+                  key={category}
+                  onClick={function() { setSelectedCategory(category); }}
+                  className={`flex items-center gap-2 px-4 py-3 rounded-2xl whitespace-nowrap transition-all duration-200 ${
+                    isSelected 
+                      ? 'bg-primary text-white shadow-lg scale-105' 
+                      : 'bg-white text-dark-text border border-gray-200 shadow-sm hover:shadow-md'
+                  }`}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 1.0 + index * 0.1, type: 'spring' }}
+                  whileHover={{ scale: isSelected ? 1.05 : 1.02 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <span className="text-xl">{icon}</span>
+                  <span className="font-poppins font-medium">{category}</span>
+                </motion.button>
+              );
+            })}
+            
+            <motion.button
+              onClick={function() { setSelectedCategory('ALL'); }}
+              className={`flex items-center gap-2 px-4 py-3 rounded-2xl whitespace-nowrap transition-all duration-200 ${
+                selectedCategory === 'ALL' 
+                  ? 'bg-primary text-white shadow-lg scale-105' 
+                  : 'bg-white text-dark-text border border-gray-200 shadow-sm hover:shadow-md'
+              }`}
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 1.0 + categories.length * 0.1, type: 'spring' }}
+              whileHover={{ scale: selectedCategory === 'ALL' ? 1.05 : 1.02 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              <span className="text-xl">🍽️</span>
+              <span className="font-poppins font-medium">All</span>
+            </motion.button>
+          </div>
+        </motion.div>
       </div>
 
-      {/* Menu Items Grid */}
-      <div className="px-6 mt-2">
+      {/* Menu Items */}
+      <div className="px-6 mt-8">
         {filteredItems.length === 0 ? (
-          <div className="text-center py-12">
-            <span className="text-5xl">🔍</span>
-            <p className="font-poppins font-semibold text-dark-text mt-4">No items found</p>
-            <p className="text-light-text text-sm mt-1">Try a different search or category</p>
-          </div>
+          <motion.div 
+            className="text-center py-16"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1.2 }}
+          >
+            <span className="text-6xl">🔍</span>
+            <p className="font-poppins font-semibold text-xl text-dark-text mt-4">No items found</p>
+            <p className="font-inter text-light-text mt-2">Try a different search or category</p>
+          </motion.div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <motion.div 
+            className="grid grid-cols-1 sm:grid-cols-2 gap-6"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1.2 }}
+          >
             {filteredItems.map(function(item, index) {
-              return <MenuCard key={item.id} item={item} index={index} />;
+              return (
+                <motion.div
+                  key={item.id}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 1.3 + index * 0.1, type: 'spring' }}
+                >
+                  <MenuCard item={item} index={index} />
+                </motion.div>
+              );
             })}
-          </div>
+          </motion.div>
         )}
       </div>
 
-      {/* Floating Cart Bar */}
+      {/* Cart */}
       <CartBar onViewOrder={function() { setIsCartOpen(true); }} />
-
-      {/* Cart Panel */}
       <CartPanel
         isOpen={isCartOpen}
         onClose={function() { setIsCartOpen(false); }}

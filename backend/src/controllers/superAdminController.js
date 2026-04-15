@@ -148,6 +148,9 @@ const createRestaurant = async (req, res) => {
     var hashedPassword = await bcrypt.hash(adminPassword, 12);
 
     // Create restaurant and admin together
+    var logo = req.body.logo || null;
+    var banner = req.body.banner || null;
+
     var restaurant = await prisma.restaurant.create({
       data: {
         name: name,
@@ -155,6 +158,8 @@ const createRestaurant = async (req, res) => {
         address: address,
         city: city,
         phone: phone,
+        logo: logo,
+        banner: banner,
         plan: plan,
         planExpiresAt: planExpiresAt,
         setupFeePaid: setupFeePaid,

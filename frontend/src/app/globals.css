@@ -5,13 +5,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&family=Knewave&family=Titan+One&display=swap');
 
 :root {
-  --primary: #FF6B00;
-  --primary-light: #FFF3E6;
-  --primary-dark: #E05E00;
-  --dark-text: #1A1A1A;
-  --light-text: #6B6B6B;
-  --background: #FAFAFA;
-  --white: #FFFFFF;
+  --primary: #E86100;
+  --primary-light: #FFF5EC;
+  --primary-dark: #C75200;
+  --dark-text: #2D2D2D;
+  --light-text: #7A7A7A;
+  --background: #F3F0ED;
+  --white: #FAFAF8;
   --success: #22C55E;
   --warning: #F59E0B;
   --danger: #EF4444;
@@ -133,4 +133,24 @@ h1, h2, h3, h4, h5, h6 {
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Hide scrollbar utility */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Premium shimmer animation for skeleton loading */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-shimmer {
+  animation: shimmer 2s infinite;
 }

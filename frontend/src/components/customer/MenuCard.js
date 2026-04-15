@@ -49,144 +49,239 @@ export default function MenuCard({ item, index }) {
 
   return (
     <motion.div
-      className="bg-white rounded-2xl overflow-hidden shadow-sm premium-card"
+      className="bg-white rounded-3xl overflow-hidden shadow-lg premium-card hover:shadow-xl transition-all duration-300"
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.1, duration: 0.4 }}
+      transition={{ delay: index * 0.1, duration: 0.6, type: 'spring' }}
+      whileHover={{ y: -2 }}
     >
-      {/* Food Image */}
-      <div className="relative h-48 bg-gray-100 overflow-hidden">
+      {/* Food Image - Instagram Style */}
+      <div className="relative h-64 bg-gray-100 overflow-hidden group">
+        {/* Premium Skeleton Loading */}
         {!imageLoaded && (
-          <div className="absolute inset-0 skeleton" />
+          <div className="absolute inset-0">
+            <div className="skeleton h-full w-full" />
+            <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/10 to-transparent animate-shimmer" />
+          </div>
         )}
+        
         {item.image ? (
-          <img
+          <motion.img
             src={item.image}
             alt={item.name}
-            className={'w-full h-full object-cover transition-opacity duration-300 ' +
-              (imageLoaded ? 'opacity-100' : 'opacity-0')}
+            className={'w-full h-full object-cover transition-all duration-500 ' +
+              (imageLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-105')}
             onLoad={function() { setImageLoaded(true); }}
+            whileHover={{ scale: 1.05 }}
+            transition={{ duration: 0.3 }}
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-primary-light">
-            <span className="text-6xl">🍽️</span>
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary-light to-primary">
+            <motion.span 
+              className="text-7xl" 
+              animate={{ rotate: [0, 10, -10, 0] }}
+              transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
+            >
+              🍽️
+            </motion.span>
           </div>
         )}
 
-        {/* Prep Time Badge */}
-        <div className="absolute top-3 right-3 glass rounded-full px-3 py-1 flex items-center gap-1">
-          <FiClock className="text-white" size={14} />
-          <span className="text-white text-xs font-medium">
+        {/* Premium Prep Time Badge with Frosted Glass */}
+        <motion.div 
+          className="absolute top-4 right-4 glass rounded-full px-3 py-2 flex items-center gap-2 shadow-lg"
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ delay: 0.3 + index * 0.1, type: 'spring' }}
+        >
+          <FiClock className="text-white" size={16} />
+          <span className="text-white text-sm font-semibold">
             {item.isInstant ? 'Ready' : item.prepTime + ' min'}
           </span>
-        </div>
+        </motion.div>
 
-        {/* Sold Out Overlay */}
+        {/* Premium Sold Out Overlay */}
         {(item.stock <= 0 || !item.isAvailable) && (
-          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-            <span className="bg-danger text-white px-4 py-2 rounded-full font-poppins font-bold">
-              Sold Out
-            </span>
-          </div>
+          <motion.div 
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+          >
+            <motion.div
+              className="bg-danger/90 backdrop-blur px-6 py-3 rounded-2xl shadow-xl"
+              initial={{ scale: 0.8 }}
+              animate={{ scale: 1 }}
+              transition={{ type: 'spring' }}
+            >
+              <span className="text-white font-poppins font-bold text-lg">Sold Out</span>
+            </motion.div>
+          </motion.div>
         )}
       </div>
 
-      {/* Content */}
-      <div className="p-4">
-        {/* Tags */}
-        <div className="flex flex-wrap gap-1 mb-2">
+      {/* Premium Content */}
+      <div className="p-6">
+        {/* Smart Tags - Premium Pills */}
+        <motion.div 
+          className="flex flex-wrap gap-2 mb-3"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.4 + index * 0.1 }}
+        >
           {item.isPopular && (
-            <span className="text-xs bg-primary-light text-primary px-2 py-0.5 rounded-full font-medium">
+            <motion.span 
+              className="text-xs bg-primary/10 text-primary px-3 py-1.5 rounded-full font-semibold border border-primary/20"
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: 0.5 + index * 0.1 }}
+            >
               ⭐ Popular
-            </span>
+            </motion.span>
           )}
           {item.isSpicy && (
-            <span className="text-xs bg-red-50 text-red-500 px-2 py-0.5 rounded-full font-medium">
+            <motion.span 
+              className="text-xs bg-red-50 text-red-600 px-3 py-1.5 rounded-full font-semibold border border-red-100"
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: 0.6 + index * 0.1 }}
+            >
               🌶️ Spicy
-            </span>
+            </motion.span>
           )}
           {item.isHalal && (
-            <span className="text-xs bg-green-50 text-green-600 px-2 py-0.5 rounded-full font-medium">
+            <motion.span 
+              className="text-xs bg-green-50 text-green-600 px-3 py-1.5 rounded-full font-semibold border border-green-100"
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: 0.7 + index * 0.1 }}
+            >
               🥬 Halal
-            </span>
+            </motion.span>
           )}
           {item.isVegan && (
-            <span className="text-xs bg-green-50 text-green-600 px-2 py-0.5 rounded-full font-medium">
+            <motion.span 
+              className="text-xs bg-green-50 text-green-600 px-3 py-1.5 rounded-full font-semibold border border-green-100"
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: 0.8 + index * 0.1 }}
+            >
               🌿 Vegan
-            </span>
+            </motion.span>
           )}
-        </div>
+        </motion.div>
 
-        {/* Name */}
-        <h3 className="font-poppins font-semibold text-dark-text text-lg leading-tight">
+        {/* Premium Name */}
+        <motion.h3 
+          className="font-poppins font-bold text-xl text-dark-text leading-tight mb-2"
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.5 + index * 0.1 }}
+        >
           {item.name}
-        </h3>
+        </motion.h3>
 
-        {/* Description */}
+        {/* Premium Description */}
         {item.description && (
-          <p className="text-light-text text-sm mt-1 line-clamp-2">
+          <motion.p 
+            className="text-light-text text-sm leading-relaxed line-clamp-2 mb-3"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.6 + index * 0.1 }}
+          >
             {item.description}
-          </p>
+          </motion.p>
         )}
 
-        {/* Stock Warning */}
-        {item.stock > 0 && item.stock <= 5 && (
-          <p className="text-danger text-xs font-medium mt-2">
-            🔥 Only {item.stock} left
-          </p>
-        )}
+        {/* Smart Availability Indicators */}
+        <motion.div 
+          className="mb-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.7 + index * 0.1 }}
+        >
+          {item.stock > 0 && item.stock <= 3 && (
+            <p className="text-danger text-sm font-bold flex items-center gap-1">
+              <span className="animate-pulse">🔥</span> Only {item.stock} left
+            </p>
+          )}
+          {item.stock > 3 && item.stock <= 10 && (
+            <p className="text-warning text-sm font-medium flex items-center gap-1">
+              � {item.stock} available
+            </p>
+          )}
+          {item.stock > 10 && (
+            <p className="text-success text-sm font-medium flex items-center gap-1">
+              ✅ Available
+            </p>
+          )}
+        </motion.div>
 
-        {/* Price and Add Button */}
-        <div className="flex items-center justify-between mt-3">
-          <span className="font-poppins font-bold text-primary text-lg">
-            {formatPrice(item.price)}
-          </span>
+        {/* Premium Price and Add Button */}
+        <motion.div 
+          className="flex items-center justify-between"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.8 + index * 0.1 }}
+        >
+          <div>
+            <span className="font-poppins font-bold text-2xl text-primary">
+              {formatPrice(item.price)}
+            </span>
+            {item.originalPrice && item.originalPrice > item.price && (
+              <span className="text-light-text text-sm line-through ml-2">
+                {formatPrice(item.originalPrice)}
+              </span>
+            )}
+          </div>
 
-          {/* Add/Quantity Button */}
+          {/* Premium Add/Quantity Button */}
           {quantity === 0 ? (
             <motion.button
               onClick={handleAdd}
               disabled={item.stock <= 0 || !item.isAvailable}
-              className={'flex items-center gap-1 px-4 py-2 rounded-full font-medium text-sm transition-all ' +
+              className={'flex items-center gap-2 px-6 py-3 rounded-2xl font-semibold text-base transition-all ' +
                 (item.stock <= 0 || !item.isAvailable
                   ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                  : 'bg-primary text-white hover:bg-primary-dark active:scale-95 shadow-lg shadow-primary/30')}
+                  : 'bg-primary text-white hover:bg-primary-dark active:scale-95 shadow-lg shadow-primary/30 hover:shadow-xl')}
               whileTap={{ scale: 0.95 }}
+              whileHover={{ scale: 1.05 }}
             >
-              <FiPlus size={16} />
+              <FiPlus size={18} />
               <span>Add</span>
             </motion.button>
           ) : (
             <motion.div
-              className="flex items-center gap-3 bg-primary rounded-full px-2 py-1"
+              className="flex items-center gap-2 bg-primary rounded-2xl px-3 py-2 shadow-lg shadow-primary/30"
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 20 }}
             >
-              <button
+              <motion.button
                 onClick={handleDecrease}
-                className="w-8 h-8 flex items-center justify-center text-white hover:bg-white/20 rounded-full transition-colors"
+                className="w-9 h-9 flex items-center justify-center text-white hover:bg-white/20 rounded-xl transition-colors"
+                whileTap={{ scale: 0.9 }}
               >
-                <FiMinus size={16} />
-              </button>
+                <FiMinus size={18} />
+              </motion.button>
               <motion.span
                 key={quantity}
-                className="text-white font-poppins font-bold min-w-[20px] text-center"
-                initial={{ scale: 1.5 }}
-                animate={{ scale: 1 }}
-                transition={{ type: 'spring', stiffness: 300 }}
+                className="text-white font-poppins font-bold text-lg min-w-[24px] text-center"
+                initial={{ scale: 1.5, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 400 }}
               >
                 {quantity}
               </motion.span>
-              <button
+              <motion.button
                 onClick={handleIncrease}
-                className="w-8 h-8 flex items-center justify-center text-white hover:bg-white/20 rounded-full transition-colors"
+                className="w-9 h-9 flex items-center justify-center text-white hover:bg-white/20 rounded-xl transition-colors"
+                whileTap={{ scale: 0.9 }}
               >
-                <FiPlus size={16} />
-              </button>
+                <FiPlus size={18} />
+              </motion.button>
             </motion.div>
           )}
-        </div>
+        </motion.div>
       </div>
     </motion.div>
   );

@@ -7,7 +7,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Super Admin Model
 model SuperAdmin {
   id        String   @id @default(cuid())
   email     String   @unique
@@ -17,9 +16,8 @@ model SuperAdmin {
   updatedAt DateTime @updatedAt
 }
 
-// Restaurant Model
 model Restaurant {
-  id            String         @id @default(cuid())
+  id            String            @id @default(cuid())
   name          String
   type          String
   address       String
@@ -27,30 +25,22 @@ model Restaurant {
   phone         String
   logo          String?
   banner        String?
-  rating        Float          @default(0)
-  totalRatings  Int            @default(0)
-  isActive      Boolean        @default(true)
-  plan          Plan           @default(TRIAL)
+  rating        Float             @default(0)
+  totalRatings  Int               @default(0)
+  isActive      Boolean           @default(true)
+  plan          Plan              @default(TRIAL)
   planExpiresAt DateTime?
-  setupFeePaid  Boolean        @default(false)
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-
-  admins        RestaurantAdmin[]
+  setupFeePaid  Boolean           @default(false)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
   chefs         Chef[]
-  tables        Table[]
+  feedbacks     Feedback[]
   menuItems     MenuItem[]
   orders        Order[]
-  feedbacks     Feedback[]
+  admins        RestaurantAdmin[]
+  tables        Table[]
 }
 
-enum Plan {
-  TRIAL
-  STARTER
-  PREMIUM
-}
-
-// Restaurant Admin Model
 model RestaurantAdmin {
   id           String     @id @default(cuid())
   name         String
@@ -58,12 +48,11 @@ model RestaurantAdmin {
   password     String
   phone        String?
   restaurantId String
-  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
 }
 
-// Chef Model
 model Chef {
   id           String     @id @default(cuid())
   name         String
@@ -72,12 +61,11 @@ model Chef {
   phone        String?
   isActive     Boolean    @default(true)
   restaurantId String
-  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
 }
 
-// Table Model
 model Table {
   id           String     @id @default(cuid())
   name         String
@@ -87,23 +75,12 @@ model Table {
   qrCodeUrl    String?
   isActive     Boolean    @default(true)
   restaurantId String
-  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  orders       Order[]
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
+  orders       Order[]
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
 }
 
-enum MenuCategory {
-  BREAKFAST
-  MAIN
-  DRINKS
-  DESSERTS
-  SALADS
-  SOUPS
-  SNACKS
-}
-
-// Menu Item Model
 model MenuItem {
   id           String       @id @default(cuid())
   name         String
@@ -120,21 +97,12 @@ model MenuItem {
   isVegan      Boolean      @default(false)
   isPopular    Boolean      @default(false)
   restaurantId String
-  restaurant   Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  orderItems   OrderItem[]
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
+  restaurant   Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  orderItems   OrderItem[]
 }
 
-enum OrderStatus {
-  PLACED
-  PREPARING
-  READY
-  SERVED
-  REJECTED
-}
-
-// Order Model
 model Order {
   id              String      @id @default(cuid())
   orderNumber     String      @unique
@@ -144,37 +112,59 @@ model Order {
   estimatedTime   Int?
   rejectionReason String?
   restaurantId    String
-  restaurant      Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   tableId         String
-  table           Table       @relation(fields: [tableId], references: [id])
-  items           OrderItem[]
-  feedback        Feedback?
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
+  feedback        Feedback?
+  restaurant      Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  table           Table       @relation(fields: [tableId], references: [id])
+  items           OrderItem[]
 }
 
-// Order Item Model
 model OrderItem {
   id         String   @id @default(cuid())
   quantity   Int
   price      Float
   notes      String?
   orderId    String
-  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   menuItemId String
-  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
   createdAt  DateTime @default(now())
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
 }
 
-// Feedback Model
 model Feedback {
   id           String     @id @default(cuid())
   rating       Int
   emoji        String?
   comment      String?
   orderId      String     @unique
-  order        Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
   restaurantId String
-  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   createdAt    DateTime   @default(now())
+  order        Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+}
+
+enum Plan {
+  TRIAL
+  STARTER
+  PREMIUM
+}
+
+enum MenuCategory {
+  BREAKFAST
+  MAIN
+  DRINKS
+  DESSERTS
+  SALADS
+  SOUPS
+  SNACKS
+}
+
+enum OrderStatus {
+  PLACED
+  PREPARING
+  READY
+  SERVED
+  REJECTED
 }

@@ -8,6 +8,9 @@ const path = require('path');
 // Load environment variables
 dotenv.config();
 
+// Connect to database
+require('./config/database');
+
 // Import routes
 const authRoutes = require('./routes/authRoutes');
 const superAdminRoutes = require('./routes/superAdminRoutes');
@@ -18,6 +21,7 @@ const orderRoutes = require('./routes/orderRoutes');
 const customerRoutes = require('./routes/customerRoutes');
 const feedbackRoutes = require('./routes/feedbackRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
+const uploadRoutes = require('./routes/uploadRoutes');
 
 // Create Express app
 const app = express();
@@ -80,6 +84,7 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/customer', customerRoutes);
 app.use('/api/feedback', feedbackRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/upload', uploadRoutes);
 
 // Test route
 app.get('/', function(req, res) {
@@ -97,7 +102,8 @@ app.get('/', function(req, res) {
       orders: '/api/orders',
       customer: '/api/customer',
       feedback: '/api/feedback',
-      analytics: '/api/analytics'
+      analytics: '/api/analytics',
+      upload: '/api/upload'
     }
   });
 });
@@ -148,18 +154,6 @@ server.listen(PORT, function() {
   console.log('  Customer:   /api/customer');
   console.log('  Feedback:   /api/feedback');
   console.log('  Analytics:  /api/analytics');
+  console.log('  Upload:     /api/upload');
   console.log('========================================');
 });
-
-dotenv.config();
-
-// Connect to database
-const prisma = require('./config/database');
-prisma.$connect()
-  .then(function() {
-    console.log('✅ Database connected successfully!');
-  })
-  .catch(function(error) {
-    console.error('❌ Database connection failed:', error.message);
-    process.exit(1);
-  });

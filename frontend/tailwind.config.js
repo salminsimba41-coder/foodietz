@@ -7,13 +7,13 @@ module.exports = {
   ],
   theme: {
     extend: {
-      colors: {
-        primary: '#FF6B00',
-        'primary-light': '#FFF3E6',
-        'primary-dark': '#E05E00',
-        'dark-text': '#1A1A1A',
-        'light-text': '#6B6B6B',
-        'bg-main': '#FAFAFA',
+colors: {
+        primary: '#E86100',
+        'primary-light': '#FFF5EC',
+        'primary-dark': '#C75200',
+        'dark-text': '#2D2D2D',
+        'light-text': '#7A7A7A',
+        'bg-main': '#F3F0ED',
         success: '#22C55E',
         warning: '#F59E0B',
         danger: '#EF4444',
