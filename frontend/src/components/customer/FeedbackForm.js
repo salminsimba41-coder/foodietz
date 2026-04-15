@@ -4,21 +4,26 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import api from '../../lib/api';
 import toast from 'react-hot-toast';
+import { t } from '../../lib/translations';
 
-var emojis = [
-  { value: '😞', label: 'Bad' },
-  { value: '😐', label: 'Okay' },
-  { value: '😊', label: 'Good' },
-  { value: '😄', label: 'Great' },
-  { value: '🤩', label: 'Amazing' }
-];
+function getEmojis(language) {
+  return [
+    { value: '😞', label: t(language, 'bad') },
+    { value: '😐', label: t(language, 'okay') },
+    { value: '😊', label: t(language, 'good') },
+    { value: '😄', label: t(language, 'great') },
+    { value: '🤩', label: t(language, 'amazing') }
+  ];
+}
 
-export default function FeedbackForm({ orderId, onComplete }) {
+export default function FeedbackForm({ orderId, onComplete, language }) {
   var [rating, setRating] = useState(0);
   var [selectedEmoji, setSelectedEmoji] = useState('');
   var [comment, setComment] = useState('');
   var [isSubmitting, setIsSubmitting] = useState(false);
   var [submitted, setSubmitted] = useState(false);
+
+  var emojis = getEmojis(language);
 
   async function handleSubmit() {
     if (rating === 0) {
@@ -60,13 +65,13 @@ export default function FeedbackForm({ orderId, onComplete }) {
         >
           <span className="text-6xl">🙏</span>
           <h2 className="font-poppins font-bold text-2xl text-dark-text mt-4">
-            Thank You!
+            {t(language, 'thankYou')}
           </h2>
           <p className="text-light-text mt-2">
-            Your feedback helps us serve you better
+            {t(language, 'feedbackHelps')}
           </p>
           <p className="text-light-text text-sm mt-6">
-            You can close this page now
+            {t(language, 'closePageNow')}
           </p>
         </motion.div>
       </div>
@@ -83,10 +88,10 @@ export default function FeedbackForm({ orderId, onComplete }) {
         animate={{ y: 0, opacity: 1 }}
       >
         <h1 className="font-poppins font-bold text-2xl text-dark-text">
-          How was your experience?
+          {t(language, 'howWasExperience')}
         </h1>
         <p className="text-light-text mt-2">
-          We would love to hear your feedback
+          {t(language, 'feedbackSubtitle')}
         </p>
       </motion.div>
 
@@ -98,7 +103,7 @@ export default function FeedbackForm({ orderId, onComplete }) {
         transition={{ delay: 0.1 }}
       >
         <p className="font-poppins font-semibold text-dark-text text-center mb-4">
-          How do you feel?
+          {t(language, 'howDoYouFeel')}
         </p>
         <div className="flex justify-center gap-4">
           {emojis.map(function(emoji, index) {
@@ -140,7 +145,7 @@ export default function FeedbackForm({ orderId, onComplete }) {
         transition={{ delay: 0.2 }}
       >
         <p className="font-poppins font-semibold text-dark-text text-center mb-4">
-          Rate your experience
+          {t(language, 'rateExperience')}
         </p>
         <div className="flex justify-center gap-2">
           {[1, 2, 3, 4, 5].map(function(star) {
@@ -174,12 +179,12 @@ export default function FeedbackForm({ orderId, onComplete }) {
         transition={{ delay: 0.3 }}
       >
         <p className="font-poppins font-semibold text-dark-text mb-3">
-          Leave a comment (optional)
+          {t(language, 'leaveComment')}
         </p>
         <textarea
           value={comment}
           onChange={function(e) { setComment(e.target.value); }}
-          placeholder="Tell us what you think..."
+          placeholder={t(language, 'commentPlaceholder')}
           rows={3}
           className="w-full p-3 bg-gray-50 rounded-xl border border-gray-200 
                      focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20
@@ -201,10 +206,10 @@ export default function FeedbackForm({ orderId, onComplete }) {
         {isSubmitting ? (
           <span className="flex items-center justify-center gap-2">
             <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-            Submitting...
+            {t(language, 'submitting')}
           </span>
         ) : (
-          'Submit Feedback ✅'
+          <>{t(language, 'submitFeedback')}</>
         )}
       </motion.button>
 
@@ -213,7 +218,7 @@ export default function FeedbackForm({ orderId, onComplete }) {
         onClick={function() { if (onComplete) onComplete(); }}
         className="w-full text-light-text font-medium py-3 mt-3 hover:text-dark-text transition-colors"
       >
-        Skip
+        {t(language, 'skip')}
       </button>
     </div>
   );

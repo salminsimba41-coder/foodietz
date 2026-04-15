@@ -6,8 +6,9 @@ import { FiX, FiPlus, FiMinus, FiTrash2, FiClock } from 'react-icons/fi';
 import { useCart } from '../../context/CartContext';
 import api from '../../lib/api';
 import toast from 'react-hot-toast';
+import { t } from '../../lib/translations';
 
-export default function CartPanel({ isOpen, onClose, restaurantId, tableId, onOrderPlaced }) {
+export default function CartPanel({ isOpen, onClose, restaurantId, tableId, onOrderPlaced, language }) {
   var { cartItems, specialNote, setSpecialNote, updateQuantity, removeFromCart,
         getTotalAmount, getTotalItems, getMaxPrepTime, clearCart } = useCart();
   var [isPlacing, setIsPlacing] = useState(false);
@@ -83,7 +84,7 @@ export default function CartPanel({ isOpen, onClose, restaurantId, tableId, onOr
             {/* Header */}
             <div className="flex items-center justify-between px-6 pb-4">
               <h2 className="font-poppins font-bold text-xl text-dark-text">
-                Your Order 🛒
+                {t(language, 'yourOrder')}
               </h2>
               <button
                 onClick={onClose}
@@ -98,8 +99,8 @@ export default function CartPanel({ isOpen, onClose, restaurantId, tableId, onOr
               {cartItems.length === 0 ? (
                 <div className="text-center py-12">
                   <span className="text-6xl">🍽️</span>
-                  <p className="font-poppins font-semibold text-dark-text mt-4">Your order is empty</p>
-                  <p className="text-light-text text-sm mt-1">Browse the menu and add something tasty!</p>
+                  <p className="font-poppins font-semibold text-dark-text mt-4">{t(language, 'emptyOrder')}</p>
+                  <p className="text-light-text text-sm mt-1">{t(language, 'emptyOrderSubtitle')}</p>
                 </div>
               ) : (
                 cartItems.map(function(item) {
@@ -178,12 +179,12 @@ export default function CartPanel({ isOpen, onClose, restaurantId, tableId, onOr
             {cartItems.length > 0 && (
               <div className="px-6 mt-6">
                 <label className="font-poppins font-semibold text-dark-text text-sm flex items-center gap-2">
-                  📝 Special Instructions
+                  {t(language, 'specialInstructions')}
                 </label>
                 <textarea
                   value={specialNote}
                   onChange={function(e) { setSpecialNote(e.target.value); }}
-                  placeholder="No onions please, extra sauce..."
+                  placeholder={t(language, 'specialInstructionsPlaceholder')}
                   rows={2}
                   className="w-full mt-2 p-3 bg-gray-50 rounded-xl border border-gray-200 
                              focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20
@@ -196,16 +197,16 @@ export default function CartPanel({ isOpen, onClose, restaurantId, tableId, onOr
             {cartItems.length > 0 && (
               <div className="px-6 mt-6 pt-4 border-t border-gray-100">
                 <div className="flex justify-between text-sm text-light-text mb-2">
-                  <span>Subtotal</span>
+                  <span>{t(language, 'subtotal')}</span>
                   <span>{formatPrice(getTotalAmount())}</span>
                 </div>
                 <div className="flex justify-between text-sm text-light-text mb-2">
-                  <span>Items</span>
+                  <span>{t(language, 'items')}</span>
                   <span>{getTotalItems()} items</span>
                 </div>
                 <div className="flex justify-between text-sm text-light-text mb-4">
                   <span className="flex items-center gap-1">
-                    <FiClock size={14} /> Estimated Prep Time
+                    <FiClock size={14} /> {t(language, 'estimatedTime')}
                   </span>
                   <span>~{getMaxPrepTime()} min</span>
                 </div>
@@ -228,10 +229,10 @@ export default function CartPanel({ isOpen, onClose, restaurantId, tableId, onOr
                   {isPlacing ? (
                     <span className="flex items-center justify-center gap-2">
                       <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      Placing Order...
+                      {t(language, 'placingOrder')}
                     </span>
                   ) : (
-                    <span>Place Order 🎯 {formatPrice(getTotalAmount())}</span>
+                    <span>{t(language, 'placeOrder')} {formatPrice(getTotalAmount())}</span>
                   )}
                 </motion.button>
               </div>

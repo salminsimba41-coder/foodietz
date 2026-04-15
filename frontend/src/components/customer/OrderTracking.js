@@ -5,15 +5,19 @@ import { motion } from 'framer-motion';
 import { FiClock, FiCheck, FiX } from 'react-icons/fi';
 import { getSocket } from '../../lib/socket';
 import api from '../../lib/api';
+import { t } from '../../lib/translations';
 
-var statusSteps = [
-  { key: 'PLACED', label: 'Order Placed', icon: '📋', message: 'Your order has been received' },
-  { key: 'PREPARING', label: 'Being Prepared', icon: '👨‍🍳', message: 'Chef is cooking your food' },
-  { key: 'READY', label: 'Ready to Serve', icon: '🍽️', message: 'Waiter is bringing your food' },
-  { key: 'SERVED', label: 'Served', icon: '✅', message: 'Enjoy your meal!' }
-];
+function getStatusSteps(language) {
+  var lang = language || 'en';
+  return [
+    { key: 'PLACED', label: t(lang, 'statusPlaced'), icon: '📋', message: t(lang, 'statusPlacedMsg') },
+    { key: 'PREPARING', label: t(lang, 'statusPreparing'), icon: '👨‍🍳', message: t(lang, 'statusPreparingMsg') },
+    { key: 'READY', label: t(lang, 'statusReady'), icon: '🍽️', message: t(lang, 'statusReadyMsg') },
+    { key: 'SERVED', label: t(lang, 'statusServed'), icon: '✅', message: t(lang, 'statusServedMsg') }
+  ];
+}
 
-export default function OrderTracking({ order, onFeedback }) {
+export default function OrderTracking({ order, onFeedback, language }) {
   var [currentOrder, setCurrentOrder] = useState(order);
   var [countdown, setCountdown] = useState(0);
   var [isRejected, setIsRejected] = useState(false);
@@ -106,6 +110,7 @@ export default function OrderTracking({ order, onFeedback }) {
     return 0;
   }
 
+  var statusSteps = getStatusSteps(language);
   var currentStatusIndex = getStatusIndex(currentOrder.status);
 
   // Rejected order screen
@@ -121,13 +126,13 @@ export default function OrderTracking({ order, onFeedback }) {
             <FiX size={40} className="text-white" />
           </div>
           <h2 className="font-poppins font-bold text-xl text-dark-text mt-4">
-            Order Declined 😔
+            {t(language, 'orderDeclined')}
           </h2>
           <p className="text-light-text mt-2">
             {currentOrder.rejectionReason || 'The kitchen was unable to fulfill your order'}
           </p>
           <p className="text-light-text text-sm mt-4">
-            Please modify your order and try again
+            {t(language, 'modifyOrder')}
           </p>
         </motion.div>
       </div>
@@ -160,10 +165,10 @@ export default function OrderTracking({ order, onFeedback }) {
           transition={{ delay: 0.1 }}
         >
           <p className="text-light-text text-sm mb-2">
-            <FiClock className="inline mr-1" /> Estimated Time Remaining
+            <FiClock className="inline mr-1" /> {t(language, 'estimatedTimeRemaining')}
           </p>
           <p className="font-poppins font-bold text-4xl text-primary">
-            {countdown > 0 ? formatTime(countdown) : 'Almost ready...'}
+            {countdown > 0 ? formatTime(countdown) : t(language, 'almostReady')}
           </p>
         </motion.div>
       )}
@@ -178,10 +183,10 @@ export default function OrderTracking({ order, onFeedback }) {
         >
           <span className="text-5xl">🎉</span>
           <h2 className="font-poppins font-bold text-xl text-success mt-2">
-            Your Food is Ready!
+            {t(language, 'yourFoodReady')}
           </h2>
           <p className="text-light-text mt-1">
-            Waiter is bringing it to your table
+            {t(language, 'waiterBringing')}
           </p>
         </motion.div>
       )}
@@ -195,9 +200,9 @@ export default function OrderTracking({ order, onFeedback }) {
         >
           <span className="text-5xl">😋</span>
           <h2 className="font-poppins font-bold text-xl text-success mt-2">
-            Enjoy Your Meal!
+            {t(language, 'enjoyMeal')}
           </h2>
-          <p className="text-light-text mt-1">Bon Appétit!</p>
+          <p className="text-light-text mt-1">{t(language, 'bonAppetit')}</p>
         </motion.div>
       )}
 
@@ -208,7 +213,7 @@ export default function OrderTracking({ order, onFeedback }) {
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.2 }}
       >
-        <h3 className="font-poppins font-semibold text-dark-text mb-6">Order Status</h3>
+        <h3 className="font-poppins font-semibold text-dark-text mb-4">{t(language, 'orderStatus')}</h3>
 
         <div className="relative">
           {statusSteps.map(function(step, index) {
@@ -270,7 +275,7 @@ export default function OrderTracking({ order, onFeedback }) {
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.3 }}
       >
-        <h3 className="font-poppins font-semibold text-dark-text mb-4">Order Summary</h3>
+        <h3 className="font-poppins font-semibold text-dark-text mb-4">{t(language, 'yourOrder')}</h3>
         
         <div className="space-y-3">
           {currentOrder.items.map(function(item, index) {
@@ -315,7 +320,7 @@ export default function OrderTracking({ order, onFeedback }) {
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
         >
-          Rate Your Experience
+          {t(language, 'rateExperience')} ⭐
         </motion.button>
       )}
     </div>

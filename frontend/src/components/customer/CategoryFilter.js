@@ -13,7 +13,7 @@ var categoryIcons = {
   ALL: '🍽️'
 };
 
-export default function CategoryFilter({ categories, selected, onSelect }) {
+export default function CategoryFilter({ categories, selected, onSelect, allLabel }) {
   var allCategories = ['ALL'].concat(categories || []);
 
   return (
@@ -37,7 +37,7 @@ export default function CategoryFilter({ categories, selected, onSelect }) {
             whileTap={{ scale: 0.95 }}
           >
             <span className="text-lg">{categoryIcons[category] || '🍽️'}</span>
-            <span>{category === 'ALL' ? 'All' : category.charAt(0) + category.slice(1).toLowerCase()}</span>
+            <span>{category === 'ALL' ? (allLabel || 'All') : category.charAt(0) + category.slice(1).toLowerCase()}</span>
           </motion.button>
         );
       })}

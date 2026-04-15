@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { t } from '../../lib/translations';
 
-export default function OrderConfirmation({ order, onContinue }) {
+export default function OrderConfirmation({ order, onContinue, language }) {
   var [showConfetti, setShowConfetti] = useState(true);
   var [showDetails, setShowDetails] = useState(false);
 
@@ -108,7 +109,7 @@ export default function OrderConfirmation({ order, onContinue }) {
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.8 }}
       >
-        Order Placed! 🎉
+        {t(language, 'orderPlaced')}
       </motion.h1>
 
       <motion.p
@@ -117,7 +118,7 @@ export default function OrderConfirmation({ order, onContinue }) {
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 1.0 }}
       >
-        Your food is on its way to the kitchen!
+        {t(language, 'orderPlacedSubtitle')}
       </motion.p>
 
       {/* Order Details */}
@@ -129,22 +130,22 @@ export default function OrderConfirmation({ order, onContinue }) {
           transition={{ duration: 0.5 }}
         >
           <div className="flex justify-between mb-3">
-            <span className="text-light-text text-sm">Order Number</span>
+            <span className="text-light-text text-sm">{t(language, 'orderNumber')}</span>
             <span className="font-poppins font-bold text-dark-text">#{order.orderNumber}</span>
           </div>
 
           <div className="flex justify-between mb-3">
-            <span className="text-light-text text-sm">Table</span>
+            <span className="text-light-text text-sm">{t(language, 'table')}</span>
             <span className="font-medium text-dark-text">{order.table.name}</span>
           </div>
 
           <div className="flex justify-between mb-3">
-            <span className="text-light-text text-sm">Items</span>
+            <span className="text-light-text text-sm">{t(language, 'items')}</span>
             <span className="font-medium text-dark-text">{order.items.length} items</span>
           </div>
 
           <div className="flex justify-between mb-3">
-            <span className="text-light-text text-sm">Total</span>
+            <span className="text-light-text text-sm">{t(language, 'total')}</span>
             <span className="font-poppins font-bold text-primary">{formatPrice(order.totalAmount)}</span>
           </div>
 
@@ -166,7 +167,7 @@ export default function OrderConfirmation({ order, onContinue }) {
           transition={{ delay: 0.3 }}
           whileTap={{ scale: 0.98 }}
         >
-          Track My Order 📊
+          {t(language, 'trackMyOrder')}
         </motion.button>
       )}
     </div>

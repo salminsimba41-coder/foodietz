@@ -6,9 +6,10 @@ import { motion } from 'framer-motion';
 import { FiStar } from 'react-icons/fi';
 import api from '../../../../lib/api';
 import { CartProvider } from '../../../../context/CartContext';
+import { LanguageProvider, useLanguage } from '../../../../context/LanguageContext';
+import { t } from '../../../../lib/translations';
 import LoadingScreen from '../../../../components/shared/LoadingScreen';
-import CategoryFilter from '../../../../components/customer/CategoryFilter';
-import SearchBar from '../../../../components/customer/SearchBar';
+import LanguageSelect from '../../../../components/shared/LanguageSelect';
 import MenuCard from '../../../../components/customer/MenuCard';
 import CartBar from '../../../../components/customer/CartBar';
 import CartPanel from '../../../../components/customer/CartPanel';
@@ -21,11 +22,12 @@ function MenuPageContent() {
   var params = useParams();
   var restaurantId = params.restaurantId;
   var tableId = params.tableId;
+  var { language, languageSelected } = useLanguage();
 
-  // Page states: menu, confirmation, tracking, feedback
   var [currentPage, setCurrentPage] = useState('menu');
   var [loading, setLoading] = useState(true);
   var [showLoading, setShowLoading] = useState(true);
+  var [showLanguageSelect, setShowLanguageSelect] = useState(false);
   var [restaurant, setRestaurant] = useState(null);
   var [table, setTable] = useState(null);
   var [menuItems, setMenuItems] = useState([]);
@@ -39,9 +41,9 @@ function MenuPageContent() {
 
   function getGreeting() {
     var hour = new Date().getHours();
-    if (hour < 12) return 'Good Morning 👋';
-    if (hour < 17) return 'Good Afternoon 👋';
-    return 'Good Evening 👋';
+    if (hour < 12) return t(language, 'goodMorning');
+    if (hour < 17) return t(language, 'goodAfternoon');
+    return t(language, 'goodEvening');
   }
 
   useEffect(function() {
@@ -56,7 +58,7 @@ function MenuPageContent() {
           setCategories(response.data.data.menu.categories);
         }
       } catch (err) {
-        var message = err.response ? err.response.data.message : 'Failed to load menu';
+        var message = err.response ? err.response.data.message : t(language, 'failedToLoad');
         setError(message);
         toast.error(message);
       } finally {
@@ -89,7 +91,14 @@ function MenuPageContent() {
 
   var handleLoadingFinish = useCallback(function() {
     setShowLoading(false);
-  }, []);
+    if (!languageSelected) {
+      setShowLanguageSelect(true);
+    }
+  }, [languageSelected]);
+
+  function handleLanguageSelected() {
+    setShowLanguageSelect(false);
+  }
 
   function handleOrderPlaced(order) {
     setCurrentOrder(order);
@@ -114,6 +123,11 @@ function MenuPageContent() {
     return <LoadingScreen onFinish={handleLoadingFinish} />;
   }
 
+  // Show language selection
+  if (showLanguageSelect) {
+    return <LanguageSelect onSelected={handleLanguageSelected} />;
+  }
+
   // Show error
   if (error) {
     return (
@@ -121,7 +135,7 @@ function MenuPageContent() {
         <div className="text-center">
           <span className="text-6xl">😔</span>
           <h2 className="font-poppins font-bold text-xl text-dark-text mt-4">{error}</h2>
-          <p className="text-light-text mt-2">Please scan the QR code again</p>
+          <p className="text-light-text mt-2">{t(language, 'scanAgain')}</p>
         </div>
       </div>
     );
@@ -129,17 +143,17 @@ function MenuPageContent() {
 
   // Show order confirmation
   if (currentPage === 'confirmation' && currentOrder) {
-    return <OrderConfirmation order={currentOrder} onContinue={handleTrackOrder} />;
+    return <OrderConfirmation order={currentOrder} onContinue={handleTrackOrder} language={language} />;
   }
 
   // Show order tracking
   if (currentPage === 'tracking' && currentOrder) {
-    return <OrderTracking order={currentOrder} onFeedback={handleShowFeedback} />;
+    return <OrderTracking order={currentOrder} onFeedback={handleShowFeedback} language={language} />;
   }
 
   // Show feedback form
   if (currentPage === 'feedback' && currentOrder) {
-    return <FeedbackForm orderId={currentOrder.id} onComplete={handleFeedbackComplete} />;
+    return <FeedbackForm orderId={currentOrder.id} onComplete={handleFeedbackComplete} language={language} />;
   }
 
   // Show loading state
@@ -245,7 +259,7 @@ function MenuPageContent() {
             {getGreeting()}
           </h2>
           <p className="font-inter text-light-text text-lg">
-            What would you like to eat today?
+            {t(language, 'whatToEat')}
           </p>
         </motion.div>
 
@@ -260,7 +274,7 @@ function MenuPageContent() {
             </div>
             <input
               type="text"
-              placeholder="Search menu..."
+              placeholder={t(language, 'searchMenu')}
               value={searchQuery}
               onChange={function(e) { setSearchQuery(e.target.value); }}
               className="w-full pl-12 pr-4 py-4 bg-white border border-gray-200 rounded-2xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary font-inter text-dark-text placeholder-light-text transition-all duration-200"
@@ -284,7 +298,14 @@ function MenuPageContent() {
                 'Drinks': '🥤',
                 'Desserts': '🍰',
                 'Salads': '🥗',
-                'Soups': '🍲'
+                'Soups': '🍲',
+                'BREAKFAST': '🍳',
+                'MAIN': '🍕',
+                'DRINKS': '🥤',
+                'DESSERTS': '🍰',
+                'SALADS': '🥗',
+                'SOUPS': '🍲',
+                'SNACKS': '🍿'
               };
               
               var icon = categoryIcons[category] || '🍽️';
@@ -294,11 +315,10 @@ function MenuPageContent() {
                 <motion.button
                   key={category}
                   onClick={function() { setSelectedCategory(category); }}
-                  className={`flex items-center gap-2 px-4 py-3 rounded-2xl whitespace-nowrap transition-all duration-200 ${
-                    isSelected 
+                  className={'flex items-center gap-2 px-4 py-3 rounded-2xl whitespace-nowrap transition-all duration-200 ' +
+                    (isSelected 
                       ? 'bg-primary text-white shadow-lg scale-105' 
-                      : 'bg-white text-dark-text border border-gray-200 shadow-sm hover:shadow-md'
-                  }`}
+                      : 'bg-white text-dark-text border border-gray-200 shadow-sm hover:shadow-md')}
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 1.0 + index * 0.1, type: 'spring' }}
@@ -306,18 +326,19 @@ function MenuPageContent() {
                   whileTap={{ scale: 0.95 }}
                 >
                   <span className="text-xl">{icon}</span>
-                  <span className="font-poppins font-medium">{category}</span>
+                  <span className="font-poppins font-medium">
+                    {category.charAt(0) + category.slice(1).toLowerCase()}
+                  </span>
                 </motion.button>
               );
             })}
             
             <motion.button
               onClick={function() { setSelectedCategory('ALL'); }}
-              className={`flex items-center gap-2 px-4 py-3 rounded-2xl whitespace-nowrap transition-all duration-200 ${
-                selectedCategory === 'ALL' 
+              className={'flex items-center gap-2 px-4 py-3 rounded-2xl whitespace-nowrap transition-all duration-200 ' +
+                (selectedCategory === 'ALL' 
                   ? 'bg-primary text-white shadow-lg scale-105' 
-                  : 'bg-white text-dark-text border border-gray-200 shadow-sm hover:shadow-md'
-              }`}
+                  : 'bg-white text-dark-text border border-gray-200 shadow-sm hover:shadow-md')}
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 1.0 + categories.length * 0.1, type: 'spring' }}
@@ -325,7 +346,7 @@ function MenuPageContent() {
               whileTap={{ scale: 0.95 }}
             >
               <span className="text-xl">🍽️</span>
-              <span className="font-poppins font-medium">All</span>
+              <span className="font-poppins font-medium">{t(language, 'all')}</span>
             </motion.button>
           </div>
         </motion.div>
@@ -341,8 +362,12 @@ function MenuPageContent() {
             transition={{ delay: 1.2 }}
           >
             <span className="text-6xl">🔍</span>
-            <p className="font-poppins font-semibold text-xl text-dark-text mt-4">No items found</p>
-            <p className="font-inter text-light-text mt-2">Try a different search or category</p>
+            <p className="font-poppins font-semibold text-xl text-dark-text mt-4">
+              {t(language, 'noItemsFound')}
+            </p>
+            <p className="font-inter text-light-text mt-2">
+              {t(language, 'tryDifferent')}
+            </p>
           </motion.div>
         ) : (
           <motion.div 
@@ -359,7 +384,7 @@ function MenuPageContent() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 1.3 + index * 0.1, type: 'spring' }}
                 >
-                  <MenuCard item={item} index={index} />
+                  <MenuCard item={item} index={index} language={language} />
                 </motion.div>
               );
             })}
@@ -368,13 +393,17 @@ function MenuPageContent() {
       </div>
 
       {/* Cart */}
-      <CartBar onViewOrder={function() { setIsCartOpen(true); }} />
+      <CartBar 
+        onViewOrder={function() { setIsCartOpen(true); }} 
+        language={language}
+      />
       <CartPanel
         isOpen={isCartOpen}
         onClose={function() { setIsCartOpen(false); }}
         restaurantId={restaurantId}
         tableId={tableId}
         onOrderPlaced={handleOrderPlaced}
+        language={language}
       />
     </div>
   );
@@ -382,8 +411,10 @@ function MenuPageContent() {
 
 export default function MenuPage() {
   return (
-    <CartProvider>
-      <MenuPageContent />
-    </CartProvider>
+    <LanguageProvider>
+      <CartProvider>
+        <MenuPageContent />
+      </CartProvider>
+    </LanguageProvider>
   );
 }
