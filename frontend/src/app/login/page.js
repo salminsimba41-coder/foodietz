@@ -86,7 +86,7 @@ function UnifiedLogin() {
       emoji: '👑',
       label: 'Super',
       title: 'Super Admin',
-      apiEndpoint: '/api/auth/superadmin/login',
+      apiEndpoint: '/api/auth/super-admin/login',
       redirect: '/super-admin/dashboard'
     }
   };
