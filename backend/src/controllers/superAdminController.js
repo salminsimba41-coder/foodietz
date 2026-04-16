@@ -185,14 +185,21 @@ const createRestaurant = async (req, res) => {
     });
 
     // Send welcome email to restaurant admin
-    var emailHtml = '<h1>Welcome to Foodie TZ!</h1>' +
-      '<p>Your restaurant <strong>' + name + '</strong> has been registered.</p>' +
-      '<p>Login details:</p>' +
-      '<p>Email: ' + adminEmail + '</p>' +
-      '<p>Password: ' + adminPassword + '</p>' +
-      '<p>Please change your password after first login.</p>';
+    try {
+      var emailHtml = '<h1>Welcome to Foodie TZ!</h1>' +
+        '<p>Your restaurant <strong>' + name + '</strong> has been registered.</p>' +
+        '<p>Login details:</p>' +
+        '<p>Email: ' + adminEmail + '</p>' +
+        '<p>Password: ' + adminPassword + '</p>' +
+        '<p>Please change your password after first login.</p>';
 
-    await sendEmail(adminEmail, 'Welcome to Foodie TZ - Your Login Details', emailHtml);
+      await sendEmail(adminEmail, 'Welcome to Foodie TZ - Your Login Details', emailHtml);
+      console.log('✅ Welcome email sent to:', adminEmail);
+    } catch (emailError) {
+      console.error('❌ Failed to send welcome email:', emailError.message);
+      console.log('Admin credentials:', { email: adminEmail, password: adminPassword });
+      // Don't fail the request if email fails - restaurant is still created
+    }
 
     res.status(201).json({
       success: true,
