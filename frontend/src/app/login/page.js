@@ -72,7 +72,7 @@ function UnifiedLogin() {
       emoji: '👨‍🍳',
       label: 'Kitchen',
       title: 'Kitchen Staff',
-      apiEndpoint: '/api/auth/kitchen/login',
+      apiEndpoint: '/api/auth/chef/login',
       redirect: '/kitchen/dashboard'
     },
     admin: {

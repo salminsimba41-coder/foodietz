@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiHome, FiGrid, FiDollarSign, FiBarChart2, FiSettings, FiLogOut, FiPlus, FiX, FiMenu,
-         FiEye, FiPause, FiPlay, FiTrash2, FiShield } from 'react-icons/fi';
+         FiEye, FiPause, FiPlay, FiTrash2, FiShield, FiEdit2 } from 'react-icons/fi';
 import api from '../../../lib/api';
 import toast from 'react-hot-toast';
 
@@ -16,6 +16,8 @@ export default function SuperAdminDashboard() {
   var [restaurants, setRestaurants] = useState([]);
   var [loading, setLoading] = useState(true);
   var [showAddForm, setShowAddForm] = useState(false);
+  var [showEditForm, setShowEditForm] = useState(false);
+  var [editingRestaurant, setEditingRestaurant] = useState(null);
   var [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Form state
@@ -203,6 +205,52 @@ export default function SuperAdminDashboard() {
     } catch (error) { toast.error('Failed'); }
   }
 
+  function openEditModal(restaurant) {
+    setEditingRestaurant(restaurant);
+    setFormName(restaurant.name);
+    setFormType(restaurant.type || '');
+    setFormAddress(restaurant.address || '');
+    setFormCity(restaurant.city || '');
+    setFormPhone(restaurant.phone || '');
+    setFormPlan(restaurant.plan || 'TRIAL');
+    setShowEditForm(true);
+  }
+
+  function closeEditModal() {
+    setShowEditForm(false);
+    setEditingRestaurant(null);
+    setFormName('');
+    setFormType('');
+    setFormAddress('');
+    setFormCity('');
+    setFormPhone('');
+    setFormPlan('TRIAL');
+  }
+
+  async function handleUpdateRestaurant() {
+    if (!editingRestaurant) return;
+    
+    try {
+      var response = await api.put('/api/super-admin/restaurants/' + editingRestaurant.id, {
+        name: formName,
+        type: formType,
+        address: formAddress,
+        city: formCity,
+        phone: formPhone,
+        plan: formPlan
+      });
+
+      if (response.data.success) {
+        toast.success('Restaurant updated!');
+        fetchData();
+        closeEditModal();
+      }
+    } catch (error) {
+      var message = error.response?.data?.message || 'Failed to update';
+      toast.error(message);
+    }
+  }
+
   function handleLogout() {
     localStorage.removeItem('foodietz_token');
     localStorage.removeItem('foodietz_user');
@@ -347,6 +395,10 @@ export default function SuperAdminDashboard() {
                               <FiPlay size={14} /> Reactivate
                             </button>
                           )}
+                          <button onClick={function() { openEditModal(r); }}
+                            className="flex items-center gap-1 px-3 py-2 bg-blue-900 text-blue-400 rounded-lg text-sm hover:bg-blue-800">
+                            <FiEdit2 size={14} /> Edit
+                          </button>
                           <button onClick={function() { handleDelete(r.id, r.name); }}
                             className="flex items-center gap-1 px-3 py-2 bg-red-900 text-danger rounded-lg text-sm hover:bg-red-800">
                             <FiTrash2 size={14} /> Delete
@@ -555,6 +607,92 @@ export default function SuperAdminDashboard() {
 
                 </form>
               </div>
+            </motion.div>
+          </>
+        )}
+
+        {/* Edit Restaurant Modal */}
+        {showEditForm && (
+          <>
+            <motion.div
+              className="fixed inset-0 bg-black/70 z-50"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={closeEditModal}
+            />
+            <motion.div
+              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 bg-gray-800 rounded-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto"
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+            >
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="font-poppins font-bold text-xl text-white">Edit Restaurant</h2>
+                <button onClick={closeEditModal} className="p-2 text-gray-400 hover:text-white">
+                  <FiX size={20} />
+                </button>
+              </div>
+
+              <form onSubmit={function(e) { e.preventDefault(); handleUpdateRestaurant(); }} className="space-y-4">
+                <input
+                  type="text"
+                  value={formName}
+                  onChange={function(e) { setFormName(e.target.value); }}
+                  placeholder="Restaurant Name *"
+                  className="w-full px-4 py-3 bg-gray-700 rounded-xl border border-gray-600 focus:border-primary focus:outline-none text-white placeholder:text-gray-500"
+                  required
+                />
+
+                <input
+                  type="text"
+                  value={formType}
+                  onChange={function(e) { setFormType(e.target.value); }}
+                  placeholder="Restaurant Type (e.g., Cafe, Fine Dining)"
+                  className="w-full px-4 py-3 bg-gray-700 rounded-xl border border-gray-600 focus:border-primary focus:outline-none text-white placeholder:text-gray-500"
+                />
+
+                <input
+                  type="text"
+                  value={formAddress}
+                  onChange={function(e) { setFormAddress(e.target.value); }}
+                  placeholder="Address"
+                  className="w-full px-4 py-3 bg-gray-700 rounded-xl border border-gray-600 focus:border-primary focus:outline-none text-white placeholder:text-gray-500"
+                />
+
+                <input
+                  type="text"
+                  value={formCity}
+                  onChange={function(e) { setFormCity(e.target.value); }}
+                  placeholder="City"
+                  className="w-full px-4 py-3 bg-gray-700 rounded-xl border border-gray-600 focus:border-primary focus:outline-none text-white placeholder:text-gray-500"
+                />
+
+                <input
+                  type="text"
+                  value={formPhone}
+                  onChange={function(e) { setFormPhone(e.target.value); }}
+                  placeholder="Phone Number"
+                  className="w-full px-4 py-3 bg-gray-700 rounded-xl border border-gray-600 focus:border-primary focus:outline-none text-white placeholder:text-gray-500"
+                />
+
+                <select
+                  value={formPlan}
+                  onChange={function(e) { setFormPlan(e.target.value); }}
+                  className="w-full px-4 py-3 bg-gray-700 rounded-xl border border-gray-600 focus:border-primary focus:outline-none text-white"
+                >
+                  <option value="TRIAL">🎯 Trial Plan</option>
+                  <option value="BASIC">⭐ Basic Plan</option>
+                  <option value="PREMIUM">🏆 Premium Plan</option>
+                </select>
+
+                <button
+                  type="submit"
+                  className="w-full gradient-orange text-white font-poppins font-bold py-3 rounded-xl shadow-lg shadow-primary/30 mt-4"
+                >
+                  Update Restaurant ✏️
+                </button>
+              </form>
             </motion.div>
           </>
         )}
