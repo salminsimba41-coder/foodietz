@@ -11,8 +11,8 @@ import toast from 'react-hot-toast';
 export default function LoginPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #fc8803 0%, #ff6b00 100%)' }}>
+        <div className="w-8 h-8 border-4 border-white/30 border-t-white rounded-full animate-spin" />
       </div>
     }>
       <UnifiedLogin />
@@ -127,7 +127,7 @@ function UnifiedLogin() {
   var currentTab = tabs[activeTab];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'linear-gradient(135deg, #fc8803 0%, #ff6b00 100%)' }}>
       <motion.div 
         className="w-full max-w-md"
         initial={{ opacity: 0, y: 20 }}
@@ -150,7 +150,8 @@ function UnifiedLogin() {
 
         {/* Login Card */}
         <motion.div 
-          className="bg-white rounded-3xl shadow-2xl shadow-gray-200/50 overflow-hidden"
+          className="bg-white rounded-3xl overflow-hidden"
+          style={{ boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.1)' }}
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.3 }}
