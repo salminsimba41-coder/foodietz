@@ -115,8 +115,16 @@ function UnifiedLogin() {
     setIsLoading(true);
     var currentRole = roles[activeRole];
 
+    // Debug logging
+    console.log('🔍 Login Debug:');
+    console.log('  Role:', activeRole);
+    console.log('  Endpoint:', currentRole.apiEndpoint);
+    console.log('  Email:', email);
+    console.log('  Password length:', password.length);
+
     try {
-      var response = await api.post(currentRole.apiEndpoint, { email, password });
+      var response = await api.post(currentRole.apiEndpoint, { email: email, password: password });
+      console.log('✅ Login response:', response.data);
       if (response.data.success) {
         localStorage.setItem('foodietz_token', response.data.token);
         localStorage.setItem('foodietz_user', JSON.stringify(response.data.data));
@@ -124,6 +132,9 @@ function UnifiedLogin() {
         router.push(currentRole.redirect);
       }
     } catch (error) {
+      console.error('❌ Login error:', error);
+      console.error('  Status:', error.response?.status);
+      console.error('  Response data:', error.response?.data);
       toast.error(error.response?.data?.message || 'Invalid credentials');
     } finally {
       setIsLoading(false);
