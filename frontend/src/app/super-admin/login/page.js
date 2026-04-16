@@ -1,13 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
-import { FiMail, FiLock, FiEye, FiEyeOff, FiShield } from 'react-icons/fi';
-import api from '../../../lib/api';
-import toast from 'react-hot-toast';
 
 export default function SuperAdminLogin() {
+  var router = useRouter();
+
+  useEffect(function() {
+    router.replace('/login?role=superadmin');
+  }, [router]);
+
+  return null;
+}
+
+// Old login component - keeping for reference
+function OldSuperAdminLogin() {
   var router = useRouter();
   var [email, setEmail] = useState('');
   var [password, setPassword] = useState('');
