@@ -141,6 +141,81 @@ export default function StaffManagement() {
         )}
       </div>
 
+      {/* Add Chef Form Modal */}
+      <AnimatePresence>
+        {showForm && (
+          <>
+            <motion.div
+              className="fixed inset-0 bg-black/50 z-50"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={function() { setShowForm(false); }}
+            />
+            <motion.div
+              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 bg-white rounded-2xl p-6 w-full max-w-md shadow-xl"
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+            >
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="font-poppins font-bold text-xl text-dark-text">Add New Chef</h2>
+                <button
+                  onClick={function() { setShowForm(false); }}
+                  className="p-2 text-light-text hover:text-dark-text"
+                >
+                  <FiX size={20} />
+                </button>
+              </div>
+
+              <form onSubmit={handleAdd} className="space-y-4">
+                <div>
+                  <label className="text-sm font-medium text-dark-text">Name *</label>
+                  <input
+                    type="text"
+                    value={chefName}
+                    onChange={function(e) { setChefName(e.target.value); }}
+                    placeholder="Chef's full name"
+                    className="w-full mt-1 px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:border-primary focus:outline-none"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium text-dark-text">Email *</label>
+                  <input
+                    type="email"
+                    value={chefEmail}
+                    onChange={function(e) { setChefEmail(e.target.value); }}
+                    placeholder="chef@example.com"
+                    className="w-full mt-1 px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:border-primary focus:outline-none"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium text-dark-text">Phone</label>
+                  <input
+                    type="tel"
+                    value={chefPhone}
+                    onChange={function(e) { setChefPhone(e.target.value); }}
+                    placeholder="+255..."
+                    className="w-full mt-1 px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:border-primary focus:outline-none"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full py-3 gradient-orange text-white font-poppins font-bold rounded-xl shadow-lg shadow-primary/30"
+                >
+                  Add Chef
+                </button>
+              </form>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
       {/* Chef Credentials Modal */}
       <AnimatePresence>
         {createdChefInfo && (
