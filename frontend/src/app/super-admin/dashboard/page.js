@@ -77,11 +77,11 @@ export default function SuperAdminDashboard() {
       .finally(function() { setLoading(false); });
   }
 
-  function searchRestaurants() {
+  function searchRestaurants(query, status, plan) {
     var params = new URLSearchParams();
-    if (searchQuery) params.append('query', searchQuery);
-    if (filterStatus !== 'all') params.append('status', filterStatus);
-    if (filterPlan !== 'all') params.append('plan', filterPlan);
+    if (query) params.append('query', query);
+    if (status && status !== 'all') params.append('status', status);
+    if (plan && plan !== 'all') params.append('plan', plan);
     
     api.get('/api/super-admin/restaurants/search?' + params.toString())
       .then(function(response) {
@@ -526,7 +526,7 @@ export default function SuperAdminDashboard() {
                         className="w-full px-4 py-3 bg-gray-900 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
                       />
                       <button
-                        onClick={searchRestaurants}
+                        onClick={function() { searchRestaurants(searchQuery, filterStatus, filterPlan); }}
                         className="absolute right-2 top-1/2 -translate-y-1/2 px-4 py-1.5 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/80 transition-colors"
                       >
                         🔍 Search
@@ -537,7 +537,11 @@ export default function SuperAdminDashboard() {
                   {/* Status Filter */}
                   <select
                     value={filterStatus}
-                    onChange={function(e) { setFilterStatus(e.target.value); searchRestaurants(); }}
+                    onChange={function(e) { 
+                      var newStatus = e.target.value;
+                      setFilterStatus(newStatus); 
+                      searchRestaurants(searchQuery, newStatus, filterPlan);
+                    }}
                     className="px-4 py-3 bg-gray-900 border border-gray-700 rounded-xl text-white focus:outline-none focus:border-primary transition-all"
                   >
                     <option value="all">All Status</option>
@@ -548,7 +552,11 @@ export default function SuperAdminDashboard() {
                   {/* Plan Filter */}
                   <select
                     value={filterPlan}
-                    onChange={function(e) { setFilterPlan(e.target.value); searchRestaurants(); }}
+                    onChange={function(e) { 
+                      var newPlan = e.target.value;
+                      setFilterPlan(newPlan);
+                      searchRestaurants(searchQuery, filterStatus, newPlan);
+                    }}
                     className="px-4 py-3 bg-gray-900 border border-gray-700 rounded-xl text-white focus:outline-none focus:border-primary transition-all"
                   >
                     <option value="all">All Plans</option>
