@@ -54,9 +54,9 @@ export default function TableManagement() {
 
   async function generateQRCode(tableId, tableName) {
     try {
-      // Use IP address for phone access - replace with your actual IP
-      var ipAddress = '192.168.1.2'; // Your IP from the error log
-      var qrData = `http://${ipAddress}:3000/menu/1/${tableId}`;
+      // Use production URL or current origin
+      var baseUrl = 'https://foodietz.vercel.app';
+      var qrData = `${baseUrl}/menu/1/${tableId}`;
       var qrDataUrl = await QRCode.toDataURL(qrData, {
         width: 200,
         margin: 2,
