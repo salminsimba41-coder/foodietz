@@ -1,5 +1,4 @@
 const cloudinary = require('../config/cloudinary');
-const fs = require('fs');
 
 // Upload image to Cloudinary
 var uploadImage = async function(req, res) {
@@ -11,16 +10,16 @@ var uploadImage = async function(req, res) {
       });
     }
 
+    // Convert buffer to base64 for Cloudinary
+    var base64Image = 'data:' + req.file.mimetype + ';base64,' + req.file.buffer.toString('base64');
+
     // Upload to Cloudinary
-    var result = await cloudinary.uploader.upload(req.file.path, {
+    var result = await cloudinary.uploader.upload(base64Image, {
       folder: 'foodietz/menu',
       transformation: [
         { width: 800, height: 600, crop: 'fill', quality: 'auto' }
       ]
     });
-
-    // Delete local temp file
-    fs.unlinkSync(req.file.path);
 
     res.json({
       success: true,
@@ -32,15 +31,9 @@ var uploadImage = async function(req, res) {
     });
   } catch (error) {
     console.error('Upload image error:', error);
-
-    // Delete local temp file if it exists
-    if (req.file && req.file.path) {
-      try { fs.unlinkSync(req.file.path); } catch (e) {}
-    }
-
     res.status(500).json({
       success: false,
-      message: 'Server error uploading image'
+      message: 'Server error uploading image: ' + error.message
     });
   }
 };

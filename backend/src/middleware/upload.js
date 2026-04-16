@@ -1,17 +1,7 @@
 const multer = require('multer');
-const path = require('path');
 
-// Store files temporarily before uploading to Cloudinary
-var storage = multer.diskStorage({
-  destination: function(req, file, cb) {
-    cb(null, path.join(__dirname, '../../uploads'));
-  },
-  filename: function(req, file, cb) {
-    var uniqueName = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    var ext = path.extname(file.originalname);
-    cb(null, uniqueName + ext);
-  }
-});
+// Use memory storage for serverless environments (Vercel/Render)
+var storage = multer.memoryStorage();
 
 // File filter - only images
 function fileFilter(req, file, cb) {

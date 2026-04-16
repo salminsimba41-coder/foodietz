@@ -56,7 +56,12 @@ const createTable = async (req, res) => {
     });
 
     // Generate QR code URL
-    var frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    var frontendUrl = process.env.FRONTEND_URL;
+    if (!frontendUrl) {
+      console.error('FRONTEND_URL environment variable not set!');
+      frontendUrl = 'http://localhost:3000';
+    }
+    console.log('Using FRONTEND_URL for QR:', frontendUrl);
     var qrData = frontendUrl + '/menu/' + restaurantId + '/' + table.id;
     var fileName = 'table_' + table.id;
 
@@ -142,7 +147,12 @@ const regenerateQR = async (req, res) => {
     var tableId = req.params.id;
     var restaurantId = req.user.restaurantId;
 
-    var frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    var frontendUrl = process.env.FRONTEND_URL;
+    if (!frontendUrl) {
+      console.error('FRONTEND_URL environment variable not set!');
+      frontendUrl = 'http://localhost:3000';
+    }
+    console.log('Using FRONTEND_URL for QR regenerate:', frontendUrl);
     var qrData = frontendUrl + '/menu/' + restaurantId + '/' + tableId;
     var fileName = 'table_' + tableId;
 
