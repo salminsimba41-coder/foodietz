@@ -409,6 +409,204 @@ const getPlatformStats = async (req, res) => {
   }
 };
 
+// Get comprehensive dashboard analytics
+const getDashboardAnalytics = async (req, res) => {
+  try {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const weekAgo = new Date(today);
+    weekAgo.setDate(weekAgo.getDate() - 7);
+    
+    const monthAgo = new Date(today);
+    monthAgo.setDate(monthAgo.getDate() - 30);
+
+    // Restaurant statistics
+    const totalRestaurants = await prisma.restaurant.count();
+    const activeRestaurants = await prisma.restaurant.count({ where: { isActive: true } });
+    const inactiveRestaurants = await prisma.restaurant.count({ where: { isActive: false } });
+    const trialRestaurants = await prisma.restaurant.count({ where: { plan: 'trial' } });
+    const newRestaurantsThisWeek = await prisma.restaurant.count({
+      where: { createdAt: { gte: weekAgo } }
+    });
+    const newRestaurantsThisMonth = await prisma.restaurant.count({
+      where: { createdAt: { gte: monthAgo } }
+    });
+
+    // User statistics
+    const totalAdmins = await prisma.restaurantAdmin.count();
+    const totalChefs = await prisma.chef.count();
+    const activeChefs = await prisma.chef.count({ where: { isActive: true } });
+    const inactiveChefs = await prisma.chef.count({ where: { isActive: false } });
+
+    // Order statistics
+    const totalOrders = await prisma.order.count();
+    const ordersToday = await prisma.order.count({
+      where: { createdAt: { gte: today } }
+    });
+    const ordersThisWeek = await prisma.order.count({
+      where: { createdAt: { gte: weekAgo } }
+    });
+    const ordersThisMonth = await prisma.order.count({
+      where: { createdAt: { gte: monthAgo } }
+    });
+
+    // Revenue statistics
+    const revenueToday = await prisma.order.aggregate({
+      where: { createdAt: { gte: today } },
+      _sum: { totalAmount: true }
+    });
+    const revenueThisMonth = await prisma.order.aggregate({
+      where: { createdAt: { gte: monthAgo } },
+      _sum: { totalAmount: true }
+    });
+    const totalRevenue = await prisma.order.aggregate({
+      _sum: { totalAmount: true }
+    });
+
+    // Recent activity - last 10 restaurants created
+    const recentRestaurants = await prisma.restaurant.findMany({
+      take: 10,
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        isActive: true,
+        plan: true,
+        createdAt: true
+      }
+    });
+
+    // Plan distribution
+    const planDistribution = await prisma.restaurant.groupBy({
+      by: ['plan'],
+      _count: { plan: true }
+    });
+
+    res.json({
+      success: true,
+      data: {
+        restaurants: {
+          total: totalRestaurants,
+          active: activeRestaurants,
+          inactive: inactiveRestaurants,
+          trial: trialRestaurants,
+          newThisWeek: newRestaurantsThisWeek,
+          newThisMonth: newRestaurantsThisMonth,
+          planDistribution: planDistribution.map(p => ({
+            plan: p.plan,
+            count: p._count.plan
+          }))
+        },
+        users: {
+          totalAdmins: totalAdmins,
+          totalChefs: totalChefs,
+          activeChefs: activeChefs,
+          inactiveChefs: inactiveChefs,
+          totalUsers: totalAdmins + totalChefs
+        },
+        orders: {
+          total: totalOrders,
+          today: ordersToday,
+          thisWeek: ordersThisWeek,
+          thisMonth: ordersThisMonth
+        },
+        revenue: {
+          today: revenueToday._sum.totalAmount || 0,
+          thisMonth: revenueThisMonth._sum.totalAmount || 0,
+          total: totalRevenue._sum.totalAmount || 0
+        },
+        recentActivity: {
+          newRestaurants: recentRestaurants
+        }
+      }
+    });
+  } catch (error) {
+    console.error('Get dashboard analytics error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error fetching dashboard analytics'
+    });
+  }
+};
+
+// Search and filter restaurants
+const searchRestaurants = async (req, res) => {
+  try {
+    const { query, status, plan, sortBy = 'createdAt', sortOrder = 'desc' } = req.query;
+    
+    let whereClause = {};
+    
+    // Text search across name, email, phone, address
+    if (query) {
+      whereClause.OR = [
+        { name: { contains: query, mode: 'insensitive' } },
+        { email: { contains: query, mode: 'insensitive' } },
+        { phone: { contains: query, mode: 'insensitive' } },
+        { address: { contains: query, mode: 'insensitive' } }
+      ];
+    }
+    
+    // Filter by status
+    if (status === 'active') {
+      whereClause.isActive = true;
+    } else if (status === 'inactive') {
+      whereClause.isActive = false;
+    }
+    
+    // Filter by plan
+    if (plan && plan !== 'all') {
+      whereClause.plan = plan;
+    }
+    
+    // Build order by
+    let orderBy = {};
+    if (sortBy === 'name') {
+      orderBy.name = sortOrder;
+    } else if (sortBy === 'orders') {
+      // This requires a more complex query, defaulting to createdAt
+      orderBy.createdAt = sortOrder;
+    } else {
+      orderBy.createdAt = sortOrder;
+    }
+    
+    const restaurants = await prisma.restaurant.findMany({
+      where: whereClause,
+      orderBy: orderBy,
+      include: {
+        admins: {
+          select: { id: true, name: true, email: true }
+        },
+        _count: {
+          select: {
+            menuItems: true,
+            orders: true,
+            chefs: true
+          }
+        }
+      }
+    });
+    
+    res.json({
+      success: true,
+      data: restaurants,
+      total: restaurants.length,
+      filters: {
+        query: query || null,
+        status: status || 'all',
+        plan: plan || 'all'
+      }
+    });
+  } catch (error) {
+    console.error('Search restaurants error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error searching restaurants'
+    });
+  }
+};
+
 module.exports = {
   getAllRestaurants,
   getRestaurantById,
@@ -418,5 +616,7 @@ module.exports = {
   reactivateRestaurant,
   updatePlan,
   deleteRestaurant,
-  getPlatformStats
+  getPlatformStats,
+  getDashboardAnalytics,
+  searchRestaurants
 };

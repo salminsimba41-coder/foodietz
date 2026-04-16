@@ -13,8 +13,12 @@ export default function SuperAdminDashboard() {
   var [user, setUser] = useState(null);
   var [activePage, setActivePage] = useState('home');
   var [stats, setStats] = useState(null);
+  var [analytics, setAnalytics] = useState(null);
   var [restaurants, setRestaurants] = useState([]);
   var [loading, setLoading] = useState(true);
+  var [searchQuery, setSearchQuery] = useState('');
+  var [filterStatus, setFilterStatus] = useState('all');
+  var [filterPlan, setFilterPlan] = useState('all');
   var [showAddForm, setShowAddForm] = useState(false);
   var [showEditForm, setShowEditForm] = useState(false);
   var [editingRestaurant, setEditingRestaurant] = useState(null);
@@ -61,11 +65,30 @@ export default function SuperAdminDashboard() {
         if (response.data.success) setStats(response.data.data);
       }).catch(function() {});
 
+    api.get('/api/super-admin/analytics')
+      .then(function(response) {
+        if (response.data.success) setAnalytics(response.data.data);
+      }).catch(function() {});
+
     api.get('/api/super-admin/restaurants')
       .then(function(response) {
         if (response.data.success) setRestaurants(response.data.data);
       }).catch(function() {})
       .finally(function() { setLoading(false); });
+  }
+
+  function searchRestaurants() {
+    var params = new URLSearchParams();
+    if (searchQuery) params.append('query', searchQuery);
+    if (filterStatus !== 'all') params.append('status', filterStatus);
+    if (filterPlan !== 'all') params.append('plan', filterPlan);
+    
+    api.get('/api/super-admin/restaurants/search?' + params.toString())
+      .then(function(response) {
+        if (response.data.success) setRestaurants(response.data.data);
+      }).catch(function() {
+        toast.error('Search failed');
+      });
   }
 
   useEffect(function() {
@@ -342,6 +365,138 @@ export default function SuperAdminDashboard() {
                   </div>
                 </div>
               )}
+
+              {/* Analytics Section */}
+              {analytics && (
+                <div className="space-y-6 mt-8">
+                  <h3 className="font-poppins font-bold text-xl text-white">📊 Platform Analytics</h3>
+                  
+                  {/* Restaurant Statistics */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="bg-gradient-to-br from-blue-600/20 to-blue-800/20 rounded-2xl p-5 border border-blue-500/30">
+                      <div className="flex items-center gap-3 mb-2">
+                        <div className="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center">
+                          <span className="text-xl">🏪</span>
+                        </div>
+                        <p className="text-gray-400 text-sm">Total Restaurants</p>
+                      </div>
+                      <p className="font-poppins font-bold text-3xl text-white">{analytics.restaurants.total}</p>
+                      <div className="flex gap-2 mt-2 text-xs">
+                        <span className="text-green-400">{analytics.restaurants.active} Active</span>
+                        <span className="text-gray-500">|</span>
+                        <span className="text-red-400">{analytics.restaurants.inactive} Inactive</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-gradient-to-br from-green-600/20 to-green-800/20 rounded-2xl p-5 border border-green-500/30">
+                      <div className="flex items-center gap-3 mb-2">
+                        <div className="w-10 h-10 rounded-xl bg-green-500/20 flex items-center justify-center">
+                          <span className="text-xl">👥</span>
+                        </div>
+                        <p className="text-gray-400 text-sm">Total Users</p>
+                      </div>
+                      <p className="font-poppins font-bold text-3xl text-white">{analytics.users.totalUsers}</p>
+                      <div className="flex gap-2 mt-2 text-xs">
+                        <span className="text-blue-400">{analytics.users.totalAdmins} Admins</span>
+                        <span className="text-gray-500">|</span>
+                        <span className="text-orange-400">{analytics.users.totalChefs} Chefs</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-gradient-to-br from-orange-600/20 to-orange-800/20 rounded-2xl p-5 border border-orange-500/30">
+                      <div className="flex items-center gap-3 mb-2">
+                        <div className="w-10 h-10 rounded-xl bg-orange-500/20 flex items-center justify-center">
+                          <span className="text-xl">📦</span>
+                        </div>
+                        <p className="text-gray-400 text-sm">Total Orders</p>
+                      </div>
+                      <p className="font-poppins font-bold text-3xl text-white">{analytics.orders.total}</p>
+                      <div className="flex gap-2 mt-2 text-xs">
+                        <span className="text-primary">{analytics.orders.today} Today</span>
+                        <span className="text-gray-500">|</span>
+                        <span className="text-blue-400">{analytics.orders.thisWeek} This Week</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-gradient-to-br from-purple-600/20 to-purple-800/20 rounded-2xl p-5 border border-purple-500/30">
+                      <div className="flex items-center gap-3 mb-2">
+                        <div className="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center">
+                          <span className="text-xl">💰</span>
+                        </div>
+                        <p className="text-gray-400 text-sm">Total Revenue</p>
+                      </div>
+                      <p className="font-poppins font-bold text-2xl text-white">{formatPrice(analytics.revenue.total)}</p>
+                      <div className="flex gap-2 mt-2 text-xs">
+                        <span className="text-green-400">{formatPrice(analytics.revenue.today)} Today</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Plan Distribution & New Signups */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div className="bg-gray-800 rounded-2xl p-6 border border-gray-700">
+                      <h4 className="font-poppins font-bold text-lg text-white mb-4">📈 Plan Distribution</h4>
+                      <div className="space-y-3">
+                        {analytics.restaurants.planDistribution && analytics.restaurants.planDistribution.map(function(plan) {
+                          return (
+                            <div key={plan.plan} className="flex items-center justify-between">
+                              <div className="flex items-center gap-3">
+                                <span className={
+                                  'px-2 py-1 rounded-lg text-xs font-medium ' +
+                                  (plan.plan === 'premium' ? 'bg-purple-500/20 text-purple-400' :
+                                   plan.plan === 'basic' ? 'bg-blue-500/20 text-blue-400' :
+                                   'bg-gray-500/20 text-gray-400')
+                                }>
+                                  {plan.plan.toUpperCase()}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-3">
+                                <div className="w-32 h-2 bg-gray-700 rounded-full overflow-hidden">
+                                  <div 
+                                    className="h-full bg-primary rounded-full"
+                                    style={{width: (plan.count / analytics.restaurants.total * 100) + '%'}}
+                                  />
+                                </div>
+                                <span className="text-white font-medium w-8">{plan.count}</span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-800 rounded-2xl p-6 border border-gray-700">
+                      <h4 className="font-poppins font-bold text-lg text-white mb-4">🆕 New Signups</h4>
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between p-3 bg-gray-700/50 rounded-xl">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-lg bg-green-500/20 flex items-center justify-center">
+                              <span className="text-lg">📅</span>
+                            </div>
+                            <div>
+                              <p className="text-white font-medium">This Week</p>
+                              <p className="text-gray-400 text-sm">{analytics.restaurants.newThisWeek} new restaurants</p>
+                            </div>
+                          </div>
+                          <span className="text-2xl font-bold text-green-400">+{analytics.restaurants.newThisWeek}</span>
+                        </div>
+                        <div className="flex items-center justify-between p-3 bg-gray-700/50 rounded-xl">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center">
+                              <span className="text-lg">📆</span>
+                            </div>
+                            <div>
+                              <p className="text-white font-medium">This Month</p>
+                              <p className="text-gray-400 text-sm">{analytics.restaurants.newThisMonth} new restaurants</p>
+                            </div>
+                          </div>
+                          <span className="text-2xl font-bold text-blue-400">+{analytics.restaurants.newThisMonth}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -354,6 +509,70 @@ export default function SuperAdminDashboard() {
                   className="flex items-center gap-2 px-4 py-2 gradient-orange text-white rounded-xl font-medium shadow-lg shadow-primary/30">
                   <FiPlus size={18} /> Add Restaurant
                 </button>
+              </div>
+
+              {/* Search & Filter Bar */}
+              <div className="bg-gray-800 rounded-2xl p-4 border border-gray-700">
+                <div className="flex flex-col md:flex-row gap-4">
+                  {/* Search Input */}
+                  <div className="flex-1">
+                    <div className="relative">
+                      <input
+                        type="text"
+                        placeholder="Search by name, email, phone..."
+                        value={searchQuery}
+                        onChange={function(e) { setSearchQuery(e.target.value); }}
+                        onKeyPress={function(e) { if (e.key === 'Enter') searchRestaurants(); }}
+                        className="w-full px-4 py-3 bg-gray-900 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                      />
+                      <button
+                        onClick={searchRestaurants}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 px-4 py-1.5 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/80 transition-colors"
+                      >
+                        🔍 Search
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Status Filter */}
+                  <select
+                    value={filterStatus}
+                    onChange={function(e) { setFilterStatus(e.target.value); searchRestaurants(); }}
+                    className="px-4 py-3 bg-gray-900 border border-gray-700 rounded-xl text-white focus:outline-none focus:border-primary transition-all"
+                  >
+                    <option value="all">All Status</option>
+                    <option value="active">🟢 Active</option>
+                    <option value="inactive">🔴 Inactive</option>
+                  </select>
+
+                  {/* Plan Filter */}
+                  <select
+                    value={filterPlan}
+                    onChange={function(e) { setFilterPlan(e.target.value); searchRestaurants(); }}
+                    className="px-4 py-3 bg-gray-900 border border-gray-700 rounded-xl text-white focus:outline-none focus:border-primary transition-all"
+                  >
+                    <option value="all">All Plans</option>
+                    <option value="trial">Trial</option>
+                    <option value="basic">Basic</option>
+                    <option value="premium">Premium</option>
+                  </select>
+
+                  {/* Clear Filters */}
+                  <button
+                    onClick={function() {
+                      setSearchQuery('');
+                      setFilterStatus('all');
+                      setFilterPlan('all');
+                      api.get('/api/super-admin/restaurants')
+                        .then(function(response) {
+                          if (response.data.success) setRestaurants(response.data.data);
+                        });
+                    }}
+                    className="px-4 py-3 bg-gray-700 text-white rounded-xl font-medium hover:bg-gray-600 transition-colors"
+                  >
+                    Clear
+                  </button>
+                </div>
               </div>
 
               <div className="space-y-4">

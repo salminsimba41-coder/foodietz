@@ -29,33 +29,22 @@ const superAdminLogin = async (req, res) => {
       where: { email: email }
     });
 
-    console.log('🔍 SuperAdmin lookup for:', email);
-    console.log('   User found:', !!superAdmin);
-
     if (!superAdmin) {
-      console.log('   ❌ User not found in database');
       return res.status(401).json({
         success: false,
         message: 'Invalid email or password'
       });
     }
-
-    console.log('   User ID:', superAdmin.id);
-    console.log('   Stored hash:', superAdmin.password.substring(0, 30) + '...');
 
     // Check password
     var isMatch = await bcrypt.compare(password, superAdmin.password);
-    console.log('   Password match:', isMatch);
 
     if (!isMatch) {
-      console.log('   ❌ Password does not match');
       return res.status(401).json({
         success: false,
         message: 'Invalid email or password'
       });
     }
-
-    console.log('   ✅ Password matches!');
 
     // Generate token
     var token = generateToken(superAdmin.id, superAdmin.email, 'SUPER_ADMIN', null);
@@ -167,21 +156,12 @@ const chefLogin = async (req, res) => {
       include: { restaurant: true }
     });
 
-    console.log('🔍 Chef lookup for:', email);
-    console.log('   User found:', !!chef);
-
     if (!chef) {
-      console.log('   ❌ Chef not found in database');
       return res.status(401).json({
         success: false,
         message: 'Invalid email or password'
       });
     }
-
-    console.log('   Chef ID:', chef.id);
-    console.log('   Stored hash:', chef.password.substring(0, 30) + '...');
-    console.log('   Chef isActive:', chef.isActive);
-    console.log('   Restaurant isActive:', chef.restaurant?.isActive);
 
     if (!chef.isActive) {
       return res.status(403).json({
@@ -198,17 +178,13 @@ const chefLogin = async (req, res) => {
     }
 
     var isMatch = await bcrypt.compare(password, chef.password);
-    console.log('   Password match:', isMatch);
 
     if (!isMatch) {
-      console.log('   ❌ Password does not match');
       return res.status(401).json({
         success: false,
         message: 'Invalid email or password'
       });
     }
-
-    console.log('   ✅ Password matches!');
 
     var token = generateToken(chef.id, chef.email, 'CHEF', chef.restaurantId);
 

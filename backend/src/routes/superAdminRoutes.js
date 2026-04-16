@@ -10,6 +10,12 @@ router.use(isSuperAdmin);
 // Platform stats
 router.get('/stats', superAdminController.getPlatformStats);
 
+// Dashboard analytics
+router.get('/analytics', superAdminController.getDashboardAnalytics);
+
+// Restaurant search and filter
+router.get('/restaurants/search', superAdminController.searchRestaurants);
+
 // Restaurant management
 router.get('/restaurants', superAdminController.getAllRestaurants);
 router.get('/restaurants/:id', superAdminController.getRestaurantById);
