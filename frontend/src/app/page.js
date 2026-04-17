@@ -8,15 +8,15 @@ import api from '../lib/api';
 
 function AnimatedSection({ children, className, delay }) {
   var ref = useRef(null);
-  var isInView = useInView(ref, { once: true, margin: '-100px' });
+  var isInView = useInView(ref, { once: true, margin: '-50px' });
   
   return (
     <motion.div
       ref={ref}
       className={className}
-      initial={{ opacity: 0, y: 50 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
-      transition={{ duration: 0.8, delay: delay || 0, ease: 'easeOut' }}
+      initial={{ opacity: 0, y: 30 }}
+      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+      transition={{ duration: 0.5, delay: delay || 0, ease: 'easeOut' }}
     >
       {children}
     </motion.div>
@@ -25,8 +25,8 @@ function AnimatedSection({ children, className, delay }) {
 
 function SlideIn({ children, direction, className, delay }) {
   var ref = useRef(null);
-  var isInView = useInView(ref, { once: true, margin: '-100px' });
-  var x = direction === 'left' ? -100 : direction === 'right' ? 100 : 0;
+  var isInView = useInView(ref, { once: true, margin: '-50px' });
+  var x = direction === 'left' ? -50 : direction === 'right' ? 50 : 0;
   
   return (
     <motion.div
@@ -34,7 +34,7 @@ function SlideIn({ children, direction, className, delay }) {
       className={className}
       initial={{ opacity: 0, x: x }}
       animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: x }}
-      transition={{ duration: 0.8, delay: delay || 0, ease: 'easeOut' }}
+      transition={{ duration: 0.5, delay: delay || 0, ease: 'easeOut' }}
     >
       {children}
     </motion.div>
