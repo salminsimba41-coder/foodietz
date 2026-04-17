@@ -243,11 +243,34 @@ const chatWithAI = async (req, res) => {
 
   } catch (error) {
     console.error('Chat with AI error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Failed to process chat message',
-      error: error.message
-    });
+    
+    // Handle rate limit (429) with fallback response
+    if (error.status === 429 || error.message?.includes('429') || error.message?.includes('quota')) {
+      var fallbackResponse = message.toLowerCase().includes('suggest') || message.toLowerCase().includes('recommend')
+        ? (language === 'sw' 
+            ? 'Samahani, mimi ni busy kidogo sasa. Tafadhali jaribu tena baada ya dakika moja. Au angalia menu yetu kwa orodha kamili ya chakula!'
+            : 'Sorry, I\'m a bit busy right now. Please try again in one minute, or browse our menu for the full list of items!')
+        : (language === 'sw'
+            ? 'Samahani, kuna shida kidogo na mtandao. Tafadhali jaribu tena.'
+            : 'Sorry, I\'m having trouble connecting right now. Please try again in a moment.');
+      
+      res.status(200).json({
+        success: true,
+        data: {
+          response: fallbackResponse,
+          sessionId: sessionId,
+          recommendedItems: [],
+          isMenuRelated: false,
+          isRateLimited: true
+        }
+      });
+    } else {
+      res.status(500).json({
+        success: false,
+        message: 'Failed to process chat message',
+        error: error.message
+      });
+    }
   }
 };
 
