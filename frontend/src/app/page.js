@@ -240,8 +240,8 @@ export default function HomePage() {
         {/* Dark overlay - z-20 */}
         <div className="absolute inset-0 bg-black/60 z-20" />
 
-        {/* Hero Content */}
-        <div className="relative z-10 text-center px-6 max-w-4xl">
+        {/* Hero Content - z-30 to be above overlay */}
+        <div className="relative z-30 text-center px-6 max-w-4xl">
           <motion.h1
             className="text-4xl md:text-6xl lg:text-7xl font-bold text-white leading-tight mb-6"
             style={{ fontFamily: "'Montserrat', sans-serif" }}
