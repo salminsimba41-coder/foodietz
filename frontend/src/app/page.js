@@ -218,8 +218,10 @@ export default function HomePage() {
 
       {/* SECTION 1: HERO */}
       <section id="home" className="relative h-screen flex items-center justify-center overflow-hidden">
-        {/* Video Background - Lazy loaded */}
-        <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900" />
+        {/* Fallback gradient background */}
+        <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 z-0" />
+        
+        {/* Video Background - z-10 to be above gradient */}
         <video
           autoPlay
           muted
@@ -227,13 +229,16 @@ export default function HomePage() {
           playsInline
           preload="metadata"
           poster="/images/hero-poster.jpg"
-          className="absolute inset-0 w-full h-full object-cover"
-          style={{ opacity: videoLoaded ? 1 : 0, transition: 'opacity 0.5s' }}
+          className="absolute inset-0 w-full h-full object-cover z-10"
+          style={{ opacity: videoLoaded ? 1 : 0, transition: 'opacity 0.8s ease-in' }}
           onLoadedData={function() { setVideoLoaded(true); }}
+          onCanPlay={function() { setVideoLoaded(true); }}
         >
           <source src="/videos/hero-video.mp4" type="video/mp4" />
         </video>
-        <div className="absolute inset-0 bg-black/60" />
+        
+        {/* Dark overlay - z-20 */}
+        <div className="absolute inset-0 bg-black/60 z-20" />
 
         {/* Hero Content */}
         <div className="relative z-10 text-center px-6 max-w-4xl">
