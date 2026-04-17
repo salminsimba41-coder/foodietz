@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import Image from 'next/image';
 import { FiClock, FiPlus, FiMinus } from 'react-icons/fi';
 import { useCart } from '../../context/CartContext';
 import toast from 'react-hot-toast';
@@ -50,9 +51,9 @@ export default function MenuCard({ item, index }) {
   return (
     <motion.div
       className="bg-white rounded-3xl overflow-hidden shadow-lg premium-card hover:shadow-xl transition-all duration-300"
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.1, duration: 0.6, type: 'spring' }}
+      transition={{ delay: Math.min(index * 0.05, 0.3), duration: 0.4, type: 'spring' }}
       whileHover={{ y: -2 }}
     >
       {/* Food Image - Instagram Style */}
@@ -66,15 +67,23 @@ export default function MenuCard({ item, index }) {
         )}
         
         {item.image ? (
-          <motion.img
-            src={item.image}
-            alt={item.name}
-            className={'w-full h-full object-cover transition-all duration-500 ' +
+          <motion.div
+            className={'w-full h-full transition-all duration-500 ' +
               (imageLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-105')}
-            onLoad={function() { setImageLoaded(true); }}
             whileHover={{ scale: 1.05 }}
             transition={{ duration: 0.3 }}
-          />
+          >
+            <Image
+              src={item.image}
+              alt={item.name}
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              className="object-cover"
+              loading={index < 4 ? 'eager' : 'lazy'}
+              priority={index < 4}
+              onLoad={function() { setImageLoaded(true); }}
+            />
+          </motion.div>
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary-light to-primary">
             <motion.span 
@@ -92,7 +101,7 @@ export default function MenuCard({ item, index }) {
           className="absolute top-4 right-4 glass rounded-full px-3 py-2 flex items-center gap-2 shadow-lg"
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
-          transition={{ delay: 0.3 + index * 0.1, type: 'spring' }}
+          transition={{ delay: 0.2 + Math.min(index * 0.03, 0.2), type: 'spring' }}
         >
           <FiClock className="text-white" size={16} />
           <span className="text-white text-sm font-semibold">
