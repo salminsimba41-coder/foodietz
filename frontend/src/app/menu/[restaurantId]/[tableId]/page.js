@@ -16,6 +16,7 @@ import CartPanel from '../../../../components/customer/CartPanel';
 import OrderConfirmation from '../../../../components/customer/OrderConfirmation';
 import OrderTracking from '../../../../components/customer/OrderTracking';
 import FeedbackForm from '../../../../components/customer/FeedbackForm';
+import AIChatbot from '../../../../components/customer/AIChatbot';
 import toast from 'react-hot-toast';
 
 function MenuPageContent() {
@@ -403,6 +404,14 @@ function MenuPageContent() {
         restaurantId={restaurantId}
         tableId={tableId}
         onOrderPlaced={handleOrderPlaced}
+        language={language}
+      />
+
+      {/* AI Chatbot */}
+      <AIChatbot
+        restaurantId={restaurantId}
+        tableId={tableId}
+        menuItems={menuItems}
         language={language}
       />
     </div>

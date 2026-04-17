@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import api from '../../../lib/api';
 import toast from 'react-hot-toast';
 
-export default function MenuManagement() {
+export default function MenuPage() {
   var router = useRouter();
   var [user, setUser] = useState(null);
   var [loading, setLoading] = useState(true);
@@ -15,6 +15,14 @@ export default function MenuManagement() {
   var [selectedCategory, setSelectedCategory] = useState('All');
   var [searchQuery, setSearchQuery] = useState('');
   var [showAddModal, setShowAddModal] = useState(false);
+  var [isAiLoading, setIsAiLoading] = useState(false);
+  
+  // Form state
+  var [itemName, setItemName] = useState('');
+  var [description, setDescription] = useState('');
+  var [swahiliDescription, setSwahiliDescription] = useState('');
+  var [price, setPrice] = useState('');
+  var [category, setCategory] = useState('Main');
 
   useEffect(function() {
     var token = localStorage.getItem('foodietz_token');
@@ -346,19 +354,121 @@ export default function MenuManagement() {
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-dark-text mb-1">Item Name</label>
-                <input type="text" className="w-full px-4 py-2 border border-gray-200 rounded-lg" />
+                <input 
+                  type="text" 
+                  value={itemName}
+                  onChange={function(e) { setItemName(e.target.value); }}
+                  className="w-full px-4 py-2 border border-gray-200 rounded-lg" 
+                  placeholder="e.g., Grilled Chicken"
+                />
               </div>
               <div>
-                <label className="block text-sm font-medium text-dark-text mb-1">Description</label>
-                <textarea className="w-full px-4 py-2 border border-gray-200 rounded-lg" rows="3"></textarea>
+                <label className="block text-sm font-medium text-dark-text mb-1">Description (English)</label>
+                <textarea 
+                  value={description}
+                  onChange={function(e) { setDescription(e.target.value); }}
+                  className="w-full px-4 py-2 border border-gray-200 rounded-lg" 
+                  rows="3"
+                  placeholder="Describe your dish..."
+                ></textarea>
+                
+                {/* AI Buttons */}
+                <div className="flex gap-2 mt-2">
+                  <button
+                    onClick={async function() {
+                      if (!itemName) {
+                        toast.error('Please enter item name first');
+                        return;
+                      }
+                      setIsAiLoading(true);
+                      try {
+                        var response = await api.post('/api/ai/generate-description', {
+                          dishName: itemName,
+                          category: category,
+                          currentDescription: description
+                        });
+                        if (response.data.success) {
+                          setDescription(response.data.data.description);
+                          toast.success('Description generated!');
+                        }
+                      } catch (error) {
+                        toast.error('Failed to generate description');
+                      } finally {
+                        setIsAiLoading(false);
+                      }
+                    }}
+                    disabled={isAiLoading}
+                    className="flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-purple-500 to-indigo-600 text-white rounded-lg text-sm font-medium hover:from-purple-600 hover:to-indigo-700 transition-all disabled:opacity-50"
+                  >
+                    {isAiLoading ? (
+                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                    ) : (
+                      <span>✨ Generate with AI</span>
+                    )}
+                  </button>
+                  
+                  <button
+                    onClick={async function() {
+                      if (!description) {
+                        toast.error('Please add English description first');
+                        return;
+                      }
+                      setIsAiLoading(true);
+                      try {
+                        var response = await api.post('/api/ai/translate/swahili', {
+                          text: description,
+                          context: 'restaurant menu description'
+                        });
+                        if (response.data.success) {
+                          setSwahiliDescription(response.data.data.translation);
+                          toast.success('Translated to Swahili!');
+                        }
+                      } catch (error) {
+                        toast.error('Failed to translate');
+                      } finally {
+                        setIsAiLoading(false);
+                      }
+                    }}
+                    disabled={isAiLoading}
+                    className="flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-green-500 to-teal-600 text-white rounded-lg text-sm font-medium hover:from-green-600 hover:to-teal-700 transition-all disabled:opacity-50"
+                  >
+                    {isAiLoading ? (
+                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                    ) : (
+                      <span>🇹🇿 Translate to Swahili</span>
+                    )}
+                  </button>
+                </div>
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-dark-text mb-1">Description (Swahili)</label>
+                <textarea 
+                  value={swahiliDescription}
+                  onChange={function(e) { setSwahiliDescription(e.target.value); }}
+                  className="w-full px-4 py-2 border border-gray-200 rounded-lg bg-green-50/50" 
+                  rows="3"
+                  placeholder="Maelezo kwa Kiswahili..."
+                ></textarea>
+                <p className="text-xs text-gray-500 mt-1">Optional - for Swahili-speaking customers</p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-dark-text mb-1">Price (TZS)</label>
-                <input type="number" className="w-full px-4 py-2 border border-gray-200 rounded-lg" />
+                <input 
+                  type="number" 
+                  value={price}
+                  onChange={function(e) { setPrice(e.target.value); }}
+                  className="w-full px-4 py-2 border border-gray-200 rounded-lg" 
+                  placeholder="e.g., 15000"
+                />
               </div>
               <div>
                 <label className="block text-sm font-medium text-dark-text mb-1">Category</label>
-                <select className="w-full px-4 py-2 border border-gray-200 rounded-lg">
+                <select 
+                  value={category}
+                  onChange={function(e) { setCategory(e.target.value); }}
+                  className="w-full px-4 py-2 border border-gray-200 rounded-lg"
+                >
                   <option>Main</option>
                   <option>Breakfast</option>
                   <option>Drinks</option>
@@ -378,10 +488,17 @@ export default function MenuManagement() {
               </button>
               <button
                 onClick={function() { 
+                  // TODO: Actually save to API with both descriptions
                   setShowAddModal(false);
+                  setItemName('');
+                  setDescription('');
+                  setSwahiliDescription('');
+                  setPrice('');
+                  setCategory('Main');
                   toast.success('Menu item added successfully!');
                 }}
-                className="flex-1 px-4 py-2 bg-primary text-white rounded-lg font-medium hover:bg-primary-dark transition-colors"
+                disabled={!itemName || !price}
+                className="flex-1 px-4 py-2 bg-primary text-white rounded-lg font-medium hover:bg-primary-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Save Item
               </button>

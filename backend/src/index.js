@@ -22,6 +22,8 @@ const customerRoutes = require('./routes/customerRoutes');
 const feedbackRoutes = require('./routes/feedbackRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
+const aiRoutes = require('./routes/aiRoutes');
+const chatbotRoutes = require('./routes/chatbotRoutes');
 
 // Create Express app
 const app = express();
@@ -91,6 +93,8 @@ app.use('/api/customer', customerRoutes);
 app.use('/api/feedback', feedbackRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/ai', aiRoutes);
+app.use('/api/chatbot', chatbotRoutes);
 
 // Test route
 app.get('/', function(req, res) {
@@ -109,7 +113,9 @@ app.get('/', function(req, res) {
       customer: '/api/customer',
       feedback: '/api/feedback',
       analytics: '/api/analytics',
-      upload: '/api/upload'
+      upload: '/api/upload',
+      ai: '/api/ai',
+      chatbot: '/api/chatbot'
     }
   });
 });
