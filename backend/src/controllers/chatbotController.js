@@ -13,11 +13,13 @@ const getRestaurantContext = async (restaurantId) => {
       select: {
         id: true,
         name: true,
-        description: true,
+        type: true,
         address: true,
+        city: true,
         phone: true,
-        email: true,
-        openingHours: true,
+        logo: true,
+        banner: true,
+        rating: true,
         isActive: true
       }
     });
@@ -36,45 +38,21 @@ const getRestaurantContext = async (restaurantId) => {
         id: true,
         name: true,
         description: true,
-        swahiliDescription: true,
         price: true,
         category: true,
         isAvailable: true,
-        preparationTime: true,
-        ingredients: true,
-        allergens: true,
-        isVegetarian: true,
+        prepTime: true,
+        isSpicy: true,
         isVegan: true,
-        isGlutenFree: true
+        isPopular: true
       }
     });
 
     // Get active categories
     const categories = [...new Set(menuItems.map(item => item.category))];
 
-    // Get popular items (based on order count)
-    const popularItems = await prisma.orderItem.groupBy({
-      by: ['menuItemId'],
-      where: {
-        menuItem: {
-          restaurantId: restaurantId
-        }
-      },
-      _count: {
-        menuItemId: true
-      },
-      orderBy: {
-        _count: {
-          menuItemId: 'desc'
-        }
-      },
-      take: 5
-    });
-
-    const popularItemIds = popularItems.map(p => p.menuItemId);
-    const popularMenuItems = menuItems.filter(item => 
-      popularItemIds.includes(item.id)
-    );
+    // Get popular items (mark as popular in the menuItems list)
+    const popularMenuItems = menuItems.filter(item => item.isPopular).slice(0, 5);
 
     return {
       restaurant: restaurant,
@@ -98,12 +76,9 @@ const buildSystemPrompt = (context) => {
   const menuItemsText = menuItems.map(item => {
     let itemText = `- ${item.name}: TZS ${item.price}`;
     if (item.description) itemText += ` - ${item.description}`;
-    if (item.swahiliDescription) itemText += ` / ${item.swahiliDescription}`;
-    if (item.isVegetarian) itemText += ` [Vegetarian]`;
     if (item.isVegan) itemText += ` [Vegan]`;
-    if (item.isGlutenFree) itemText += ` [Gluten Free]`;
-    if (item.allergens?.length) itemText += ` (Contains: ${item.allergens.join(', ')})`;
-    if (item.preparationTime) itemText += ` - Prep time: ${item.preparationTime} min`;
+    if (item.isSpicy) itemText += ` [Spicy]`;
+    if (item.prepTime) itemText += ` - Prep time: ${item.prepTime} min`;
     return itemText;
   }).join('\n');
 
@@ -115,10 +90,9 @@ const buildSystemPrompt = (context) => {
 
 RESTAURANT DETAILS:
 Name: ${restaurant.name}
-${restaurant.description ? `Description: ${restaurant.description}` : ''}
-${restaurant.address ? `Address: ${restaurant.address}` : ''}
+${restaurant.type ? `Type: ${restaurant.type}` : ''}
+${restaurant.address ? `Address: ${restaurant.address}, ${restaurant.city}` : ''}
 ${restaurant.phone ? `Phone: ${restaurant.phone}` : ''}
-${restaurant.openingHours ? `Hours: ${restaurant.openingHours}` : ''}
 
 AVAILABLE MENU ITEMS (${menuItems.length} total):
 ${menuItemsText}
