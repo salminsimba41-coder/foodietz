@@ -15,7 +15,7 @@ const generateDescription = async (req, res) => {
       });
     }
 
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
 
     const prompt = `Generate an appetizing, professional restaurant menu description for:
     
@@ -68,7 +68,7 @@ const translateToSwahili = async (req, res) => {
       });
     }
 
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
 
     const prompt = `Translate the following restaurant menu text to Swahili:
 
@@ -119,7 +119,7 @@ const bulkTranslateMenu = async (req, res) => {
       });
     }
 
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
     
     const translations = [];
     
@@ -194,7 +194,7 @@ const suggestMenuItems = async (req, res) => {
       });
     }
 
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
 
     const prompt = `Suggest 5 popular ${cuisine} dishes for a restaurant called "${restaurantName || 'Our Restaurant'}".
 
