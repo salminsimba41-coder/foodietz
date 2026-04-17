@@ -162,7 +162,7 @@ const chatWithAI = async (req, res) => {
     const systemPrompt = buildSystemPrompt(context);
 
     // Build conversation for Gemini
-    const model = genAI.getGenerativeModel({ model: 'gemini-pro' });
+    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
     
     // Start chat with system prompt
     const chat = model.startChat({
