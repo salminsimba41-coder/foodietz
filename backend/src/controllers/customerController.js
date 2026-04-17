@@ -1,10 +1,25 @@
 const prisma = require('../config/database');
 
+// Simple in-memory cache for menu data (5 minute TTL)
+const menuCache = new Map();
+const CACHE_TTL = 5 * 60 * 1000; // 5 minutes in milliseconds
+
 // Get restaurant info and menu (when customer scans QR code)
 const getRestaurantMenu = async (req, res) => {
   try {
     var restaurantId = req.params.restaurantId;
     var tableId = req.params.tableId;
+
+    // Check cache first
+    var cacheKey = restaurantId + '_' + tableId;
+    var cached = menuCache.get(cacheKey);
+    if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
+      return res.json({
+        success: true,
+        data: cached.data,
+        cached: true
+      });
+    }
 
     // Get restaurant details
     var restaurant = await prisma.restaurant.findUnique({
@@ -85,19 +100,28 @@ const getRestaurantMenu = async (req, res) => {
       return item.isPopular === true;
     });
 
+    var responseData = {
+      restaurant: restaurant,
+      table: table,
+      menu: {
+        all: menuItems,
+        grouped: groupedMenu,
+        categories: categories,
+        popular: popularItems,
+        total: menuItems.length
+      }
+    };
+
+    // Store in cache
+    menuCache.set(cacheKey, {
+      data: responseData,
+      timestamp: Date.now()
+    });
+
     res.json({
       success: true,
-      data: {
-        restaurant: restaurant,
-        table: table,
-        menu: {
-          all: menuItems,
-          grouped: groupedMenu,
-          categories: categories,
-          popular: popularItems,
-          total: menuItems.length
-        }
-      }
+      data: responseData,
+      cached: false
     });
   } catch (error) {
     console.error('Get restaurant menu error:', error);
