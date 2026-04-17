@@ -72,17 +72,12 @@ function CountUp({ target, duration, suffix }) {
   );
 }
 
-export default function LandingPage() {
-  var [isMenuOpen, setIsMenuOpen] = useState(false);
-  var [formData, setFormData] = useState({
-    restaurantName: '',
-    ownerName: '',
-    phone: '',
-    email: '',
-    city: '',
-    message: ''
-  });
+export default function HomePage() {
+  var [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  var [scrolled, setScrolled] = useState(false);
+  var [formSubmitted, setFormSubmitted] = useState(false);
   var [isSubmitting, setIsSubmitting] = useState(false);
+  var [videoLoaded, setVideoLoaded] = useState(false);
   var [formSubmitted, setFormSubmitted] = useState(false);
 
   function handleFormChange(e) {
@@ -223,13 +218,18 @@ export default function LandingPage() {
 
       {/* SECTION 1: HERO */}
       <section id="home" className="relative h-screen flex items-center justify-center overflow-hidden">
-        {/* Video Background */}
+        {/* Video Background - Lazy loaded */}
+        <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900" />
         <video
           autoPlay
           muted
           loop
           playsInline
+          preload="metadata"
+          poster="/images/hero-poster.jpg"
           className="absolute inset-0 w-full h-full object-cover"
+          style={{ opacity: videoLoaded ? 1 : 0, transition: 'opacity 0.5s' }}
+          onLoadedData={function() { setVideoLoaded(true); }}
         >
           <source src="/videos/hero-video.mp4" type="video/mp4" />
         </video>
