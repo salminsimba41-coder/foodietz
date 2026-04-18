@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import Image from 'next/image';
 import { FiClock, FiPlus, FiMinus } from 'react-icons/fi';
 import { useCart } from '../../context/CartContext';
 import toast from 'react-hot-toast';
@@ -67,23 +66,15 @@ export default function MenuCard({ item, index }) {
         )}
         
         {item.image ? (
-          <motion.div
-            className={'relative w-full h-full transition-all duration-500 ' +
+          <motion.img
+            src={item.image}
+            alt={item.name}
+            className={'w-full h-full object-cover transition-all duration-500 ' +
               (imageLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-105')}
+            onLoad={function() { setImageLoaded(true); }}
             whileHover={{ scale: 1.05 }}
             transition={{ duration: 0.3 }}
-          >
-            <Image
-              src={item.image}
-              alt={item.name}
-              fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              className="object-cover"
-              loading={index < 4 ? 'eager' : 'lazy'}
-              priority={index < 4}
-              onLoad={function() { setImageLoaded(true); }}
-            />
-          </motion.div>
+          />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary-light to-primary">
             <motion.span 
