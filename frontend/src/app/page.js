@@ -126,7 +126,7 @@ export default function HomePage() {
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
     }
-    setIsMenuOpen(false);
+    setMobileMenuOpen(false);
   }
 
   return (
@@ -176,15 +176,15 @@ export default function HomePage() {
 
             {/* Mobile Menu Button */}
             <button
-              onClick={function() { setIsMenuOpen(!isMenuOpen); }}
+              onClick={function() { setMobileMenuOpen(!mobileMenuOpen); }}
               className="md:hidden text-white text-xl"
             >
-              <i className={isMenuOpen ? 'fas fa-times' : 'fas fa-bars'}></i>
+              <i className={mobileMenuOpen ? 'fas fa-times' : 'fas fa-bars'}></i>
             </button>
           </div>
 
           {/* Mobile Menu */}
-          {isMenuOpen && (
+          {mobileMenuOpen && (
             <motion.div
               className="md:hidden mt-2 bg-black/90 backdrop-blur-md rounded-2xl p-6"
               initial={{ opacity: 0, y: -20 }}
