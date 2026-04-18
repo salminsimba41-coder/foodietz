@@ -78,7 +78,14 @@ export default function HomePage() {
   var [formSubmitted, setFormSubmitted] = useState(false);
   var [isSubmitting, setIsSubmitting] = useState(false);
   var [videoLoaded, setVideoLoaded] = useState(false);
-  var [formSubmitted, setFormSubmitted] = useState(false);
+  var [formData, setFormData] = useState({
+    restaurantName: '',
+    ownerName: '',
+    phone: '',
+    email: '',
+    city: '',
+    message: ''
+  });
 
   function handleFormChange(e) {
     setFormData(function(prev) {
