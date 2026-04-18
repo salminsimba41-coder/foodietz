@@ -68,7 +68,7 @@ export default function MenuCard({ item, index }) {
         
         {item.image ? (
           <motion.div
-            className={'w-full h-full transition-all duration-500 ' +
+            className={'relative w-full h-full transition-all duration-500 ' +
               (imageLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-105')}
             whileHover={{ scale: 1.05 }}
             transition={{ duration: 0.3 }}
