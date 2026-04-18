@@ -1,15 +1,15 @@
 const nodemailer = require('nodemailer');
 
-const sendEmail = async (to, subject, html) => {
+// Verify transporter configuration
+const verifyEmailConfig = async () => {
   try {
-    // Validate environment variables
     if (!process.env.EMAIL_HOST || !process.env.EMAIL_PORT || !process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
       console.error('❌ Missing email configuration:');
       console.error('   EMAIL_HOST:', process.env.EMAIL_HOST ? '✓' : '✗');
       console.error('   EMAIL_PORT:', process.env.EMAIL_PORT ? '✓' : '✗');
       console.error('   EMAIL_USER:', process.env.EMAIL_USER ? '✓' : '✗');
-      console.error('   EMAIL_PASS:', process.env.EMAIL_PASS ? '✓' : '✗');
-      throw new Error('Email configuration incomplete');
+      console.error('   EMAIL_PASS:', process.env.EMAIL_PASS ? '✓ (hidden)' : '✗');
+      return { valid: false, error: 'Missing required email environment variables' };
     }
 
     var transporter = nodemailer.createTransport({
@@ -22,8 +22,28 @@ const sendEmail = async (to, subject, html) => {
       },
       tls: {
         rejectUnauthorized: false
-      }
+      },
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 10000
     });
+
+    // Verify connection
+    await transporter.verify();
+    console.log('✅ SMTP connection verified');
+    return { valid: true, transporter };
+  } catch (error) {
+    console.error('❌ SMTP verification failed:', error.message);
+    return { valid: false, error: error.message };
+  }
+};
+
+const sendEmail = async (to, subject, html) => {
+  try {
+    var config = await verifyEmailConfig();
+    if (!config.valid) {
+      throw new Error('Email config invalid: ' + config.error);
+    }
 
     var mailOptions = {
       from: '"Foodie TZ" <' + process.env.EMAIL_USER + '>',
@@ -32,7 +52,7 @@ const sendEmail = async (to, subject, html) => {
       html: html
     };
 
-    var info = await transporter.sendMail(mailOptions);
+    var info = await config.transporter.sendMail(mailOptions);
     console.log('✅ Email sent successfully to:', to);
     console.log('   Message ID:', info.messageId);
     return info;
