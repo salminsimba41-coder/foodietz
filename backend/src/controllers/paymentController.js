@@ -30,7 +30,7 @@ const createPayment = async (req, res) => {
     }
 
     // Check if Sonicpesa API key is configured
-    if (!process.env.SONICPESA_API_KEY || process.env.SONICPESA_API_KEY === 'your_sonicpesa_api_key_here') {
+    if (!process.env.SONICPESA_API_KEY) {
       return res.status(500).json({
         success: false,
         message: 'Payment service not configured. Please contact support.'
