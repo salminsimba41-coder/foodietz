@@ -78,12 +78,12 @@ const placeOrder = async (req, res) => {
         specialNote: specialNote,
         restaurantId: restaurantId,
         tableId: tableId,
-        items: {
+        orderItems: {
           create: orderItems
         }
       },
       include: {
-        items: {
+        orderItems: {
           include: { menuItem: true }
         },
         table: true
@@ -135,7 +135,7 @@ const getKitchenOrders = async (req, res) => {
         createdAt: { gte: today }
       },
       include: {
-        items: {
+        orderItems: {
           include: { menuItem: true }
         },
         table: true
@@ -192,7 +192,7 @@ const updateOrderStatus = async (req, res) => {
       where: { id: orderId },
       data: updateData,
       include: {
-        items: {
+        orderItems: {
           include: { menuItem: true }
         },
         table: true
@@ -201,11 +201,11 @@ const updateOrderStatus = async (req, res) => {
 
     // If rejected restore stock
     if (status === 'REJECTED') {
-      for (var i = 0; i < order.items.length; i++) {
+      for (var i = 0; i < order.orderItems.length; i++) {
         await prisma.menuItem.update({
-          where: { id: order.items[i].menuItemId },
+          where: { id: order.orderItems[i].menuItemId },
           data: {
-            stock: { increment: order.items[i].quantity }
+            stock: { increment: order.orderItems[i].quantity }
           }
         });
       }
@@ -246,7 +246,7 @@ const trackOrder = async (req, res) => {
     var order = await prisma.order.findUnique({
       where: { id: orderId },
       include: {
-        items: {
+        orderItems: {
           include: { menuItem: true }
         },
         table: true,
@@ -297,7 +297,7 @@ const getRestaurantOrders = async (req, res) => {
     var orders = await prisma.order.findMany({
       where: where,
       include: {
-        items: {
+        orderItems: {
           include: { menuItem: true }
         },
         table: true
