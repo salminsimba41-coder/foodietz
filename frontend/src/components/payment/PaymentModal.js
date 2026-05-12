@@ -16,7 +16,7 @@ const PaymentModal = ({ isOpen, onClose, onPaymentComplete, orderTotal, orderId 
     setIsProcessing(true);
     
     try {
-      const response = await fetch('/api/payment/create', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/payment/create`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
