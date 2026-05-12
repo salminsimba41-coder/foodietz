@@ -114,12 +114,17 @@ model Order {
   rejectionReason String?
   restaurantId    String
   tableId         String
+  paymentMethod   String?
+  transactionId  String?
+  paymentReference String?
+  paidAmount      Float      @default(0)
+  paymentCompletedAt DateTime?
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
+  orderItems       OrderItem[]
   feedback        Feedback?
-  restaurant      Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  restaurant      Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   table           Table       @relation(fields: [tableId], references: [id])
-  items           OrderItem[]
 }
 
 model OrderItem {
@@ -164,6 +169,7 @@ enum MenuCategory {
 
 enum OrderStatus {
   PLACED
+  PAID
   PREPARING
   READY
   SERVED

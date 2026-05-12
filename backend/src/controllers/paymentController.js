@@ -1,0 +1,312 @@
+const prisma = require('../config/database');
+
+// Payment controller for Sonicpesa integration
+const createPayment = async (req, res) => {
+  try {
+    const { orderId, paymentMethod, amount, phone, email, customerName } = req.body;
+
+    // Validate required fields
+    if (!orderId || !amount || !phone) {
+      return res.status(400).json({
+        success: false,
+        message: 'Order ID, amount, and phone are required'
+      });
+    }
+
+    // Validate phone number format (Tanzania format)
+    if (!phone.match(/^255\d{9}$/)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid phone number format. Use format: 255XXXXXXXXX'
+      });
+    }
+
+    // Validate amount
+    if (amount <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Amount must be greater than 0'
+      });
+    }
+
+    // Check if Sonicpesa API key is configured
+    if (!process.env.SONICPESA_API_KEY || process.env.SONICPESA_API_KEY === 'your_sonicpesa_api_key_here') {
+      return res.status(500).json({
+        success: false,
+        message: 'Payment service not configured. Please contact support.'
+      });
+    }
+
+    // Get order details
+    const order = await prisma.order.findUnique({
+      where: { id: orderId }
+    });
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: 'Order not found'
+      });
+    }
+
+    // Check if order is already paid
+    if (order.status === 'PAID') {
+      return res.status(400).json({
+        success: false,
+        message: 'Order is already paid'
+      });
+    }
+
+    // Create payment order with Sonicpesa
+    const sonicpesaResponse = await fetch('https://api.sonicpesa.com/api/v1/payment/create_order', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-API-KEY': process.env.SONICPESA_API_KEY
+      },
+      body: JSON.stringify({
+        buyer_email: email || 'customer@foodietz.com',
+        buyer_name: customerName || 'FoodieTz Customer',
+        buyer_phone: phone,
+        amount: Math.round(amount * 100), // Convert to cents
+        currency: 'TZS',
+        order_id: orderId,
+        callback_url: `${process.env.FRONTEND_URL}/payment/success`
+      })
+    });
+
+    const paymentData = await sonicpesaResponse.json();
+
+    if (paymentData.status === 'success') {
+      // Update order with payment details
+      await prisma.order.update({
+        where: { id: orderId },
+        data: {
+          paymentMethod: paymentMethod,
+          transactionId: paymentData.data?.transid || null,
+          paymentReference: paymentData.data?.reference || null,
+          paidAmount: amount,
+          status: 'PENDING',
+          paymentCompletedAt: null
+        }
+      });
+
+      res.status(200).json({
+        success: true,
+        message: 'Payment initiated successfully',
+        data: {
+          orderId: paymentData.data?.order_id,
+          transactionId: paymentData.data?.transid,
+          reference: paymentData.data?.reference,
+          msisdn: paymentData.data?.msisdn,
+          channel: paymentData.data?.channel,
+          paymentUrl: paymentData.data?.payment_url || null
+        }
+      });
+    } else {
+      res.status(400).json({
+        success: false,
+        message: 'Payment initiation failed',
+        error: paymentData.message || 'Unknown error'
+      });
+    }
+  } catch (error) {
+    console.error('Payment creation error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error',
+      error: error.message
+    });
+  }
+};
+
+const checkPaymentStatus = async (req, res) => {
+  try {
+    const { orderId } = req.body;
+
+    if (!orderId) {
+      return res.status(400).json({
+        success: false,
+        message: 'Order ID is required'
+      });
+    }
+
+    // Check payment status from Sonicpesa
+    const sonicpesaResponse = await fetch('https://api.sonicpesa.com/api/v1/payment/order_status', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-API-KEY': process.env.SONICPESA_API_KEY
+      },
+      body: JSON.stringify({
+        order_id: orderId
+      })
+    });
+
+    const statusData = await sonicpesaResponse.json();
+
+    if (statusData.status === 'success') {
+      const paymentInfo = statusData.data;
+      
+      // Update order status based on payment
+      let newStatus = 'PENDING';
+      if (paymentInfo.payment_status === 'SUCCESS') {
+        newStatus = 'PAID';
+      }
+
+      await prisma.order.update({
+        where: { id: orderId },
+        data: {
+          status: newStatus,
+          paymentCompletedAt: newStatus === 'PAID' ? new Date() : null
+        }
+      });
+
+      res.status(200).json({
+        success: true,
+        message: 'Payment status retrieved successfully',
+        data: {
+          orderId: orderId,
+          paymentStatus: newStatus,
+          amount: paymentInfo.amount / 100, // Convert back to shillings
+          currency: paymentInfo.currency,
+          transactionId: paymentInfo.transid,
+          reference: paymentInfo.reference,
+          channel: paymentInfo.channel,
+          msisdn: paymentInfo.msisdn,
+          createdAt: paymentInfo.created_at,
+          updatedAt: paymentInfo.updated_at
+        }
+      });
+    } else {
+      res.status(400).json({
+        success: false,
+        message: 'Failed to check payment status',
+        error: statusData.message || 'Unknown error'
+      });
+    }
+  } catch (error) {
+    console.error('Payment status check error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error',
+      error: error.message
+    });
+  }
+};
+
+const updateOrderPayment = async (req, res) => {
+  try {
+    const { orderId, status, transactionId, reference, amount } = req.body;
+
+    if (!orderId) {
+      return res.status(400).json({
+        success: false,
+        message: 'Order ID is required'
+      });
+    }
+
+    // Update order payment details (for webhook callbacks)
+    await prisma.order.update({
+      where: { id: orderId },
+      data: {
+        status: status,
+        transactionId: transactionId,
+        paymentReference: reference,
+        paidAmount: amount,
+        paymentCompletedAt: status === 'PAID' ? new Date() : null
+      }
+    });
+
+    res.status(200).json({
+      success: true,
+      message: 'Order payment status updated successfully',
+      data: { orderId, status, transactionId, reference, amount }
+    });
+  } catch (error) {
+    console.error('Order payment update error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error',
+      error: error.message
+    });
+  }
+};
+
+const handleWebhook = async (req, res) => {
+  try {
+    const { event, order_id, amount, currency, status, transid, channel, reference, msisdn, timestamp } = req.body;
+
+    // Verify webhook signature (optional but recommended)
+    const signature = req.headers['x-sonicpesa-signature'];
+    if (signature) {
+      const crypto = require('crypto');
+      const expectedSignature = crypto
+        .createHmac('sha256', process.env.SONICPESA_WEBHOOK_SECRET || '')
+        .update(JSON.stringify(req.body))
+        .digest('hex');
+      
+      if (signature !== expectedSignature) {
+        console.error('Invalid webhook signature');
+        return res.status(401).json({
+          success: false,
+          message: 'Invalid signature'
+        });
+      }
+    }
+
+    // Handle different webhook events
+    if (event === 'payment.completed' || event === 'payment.success') {
+      // Find order by transaction ID or reference
+      const order = await prisma.order.findFirst({
+        where: {
+          OR: [
+            { transactionId: transid },
+            { paymentReference: reference }
+          ]
+        }
+      });
+
+      if (!order) {
+        console.error('Order not found for webhook:', { transid, reference });
+        return res.status(404).json({
+          success: false,
+          message: 'Order not found'
+        });
+      }
+
+      // Update order status to PAID
+      await prisma.order.update({
+        where: { id: order.id },
+        data: {
+          status: 'PAID',
+          transactionId: transid,
+          paymentReference: reference,
+          paidAmount: amount / 100, // Convert back to shillings
+          paymentCompletedAt: new Date()
+        }
+      });
+
+      console.log('Payment webhook processed successfully:', { orderId: order.id, transid });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Webhook processed successfully'
+    });
+  } catch (error) {
+    console.error('Webhook error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Webhook processing failed',
+      error: error.message
+    });
+  }
+};
+
+module.exports = {
+  createPayment,
+  checkPaymentStatus,
+  updateOrderPayment,
+  handleWebhook
+};
