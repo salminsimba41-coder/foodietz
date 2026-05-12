@@ -24,7 +24,7 @@ const PaymentModal = ({ isOpen, onClose, onPaymentComplete, orderTotal, orderId 
         body: JSON.stringify({
           orderId,
           paymentMethod,
-          amount: orderTotal * 100, // Convert to cents
+          amount: orderTotal, // Amount in TZS
           phone: phoneNumber,
           email: 'customer@foodietz.com',
           customerName: 'FoodieTz Customer'

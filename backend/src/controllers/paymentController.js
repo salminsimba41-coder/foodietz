@@ -68,10 +68,8 @@ const createPayment = async (req, res) => {
         buyer_email: email || 'customer@foodietz.com',
         buyer_name: customerName || 'FoodieTz Customer',
         buyer_phone: phone,
-        amount: Math.round(amount * 100), // Convert to cents
-        currency: 'TZS',
-        order_id: orderId,
-        callback_url: `${process.env.FRONTEND_URL}/payment/success`
+        amount: Math.round(amount), // Amount in TZS (not cents)
+        currency: 'TZS'
       })
     });
 
@@ -96,11 +94,14 @@ const createPayment = async (req, res) => {
         message: 'Payment initiated successfully',
         data: {
           orderId: paymentData.data?.order_id,
-          transactionId: paymentData.data?.transid,
           reference: paymentData.data?.reference,
-          msisdn: paymentData.data?.msisdn,
+          amount: paymentData.data?.amount,
+          currency: paymentData.data?.currency,
+          paymentStatus: paymentData.data?.payment_status,
+          status: paymentData.data?.status,
+          transid: paymentData.data?.transid,
           channel: paymentData.data?.channel,
-          paymentUrl: paymentData.data?.payment_url || null
+          msisdn: paymentData.data?.msisdn
         }
       });
     } else {
