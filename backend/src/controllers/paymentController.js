@@ -21,14 +21,6 @@ const createPayment = async (req, res) => {
       });
     }
 
-    // Validate amount
-    if (amount <= 0) {
-      return res.status(400).json({
-        success: false,
-        message: 'Amount must be greater than 0'
-      });
-    }
-
     // Check if Sonicpesa API key is configured
     if (!process.env.SONICPESA_API_KEY) {
       return res.status(500).json({
@@ -54,6 +46,14 @@ const createPayment = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: 'Order is already paid'
+      });
+    }
+
+    // Validate that payment amount matches order total
+    if (Math.abs(amount - order.totalAmount) > 0.01) {
+      return res.status(400).json({
+        success: false,
+        message: `Payment amount (${amount}) does not match order total (${order.totalAmount})`
       });
     }
 
