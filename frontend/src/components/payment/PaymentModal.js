@@ -6,6 +6,8 @@ const PaymentModal = ({ isOpen, onClose, onPaymentComplete, orderTotal, orderId 
   const [paymentMethod, setPaymentMethod] = useState('mobile');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
+  const [ussdSent, setUssdSent] = useState(false);
+  const [paymentReference, setPaymentReference] = useState('');
 
   const paymentMethods = [
     { id: 'mobile', name: 'Mobile Money', icon: Smartphone, description: 'Tigo Pesa, M-Pesa, Airtel Money' },
@@ -34,9 +36,10 @@ const PaymentModal = ({ isOpen, onClose, onPaymentComplete, orderTotal, orderId 
       const paymentData = await response.json();
 
       if (paymentData.success) {
-        // Show success message
-        onPaymentComplete(paymentData.data);
-        onClose();
+        // Push USSD sent successfully
+        setUssdSent(true);
+        setPaymentReference(paymentData.data.reference);
+        // Don't close modal yet - let user know to check their phone
       } else {
         alert('Payment failed: ' + paymentData.message);
       }
@@ -53,7 +56,9 @@ const PaymentModal = ({ isOpen, onClose, onPaymentComplete, orderTotal, orderId 
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
         <div className="flex justify-between items-center mb-4">
-          <h3 className="text-lg font-semibold text-gray-900">Complete Payment</h3>
+          <h3 className="text-lg font-semibold text-gray-900">
+            {ussdSent ? 'Payment Initiated' : 'Complete Payment'}
+          </h3>
           <button
             onClick={onClose}
             className="text-gray-500 hover:text-gray-700"
@@ -67,63 +72,95 @@ const PaymentModal = ({ isOpen, onClose, onPaymentComplete, orderTotal, orderId 
           <div className="text-sm text-gray-600 mb-4">Order ID: {orderId}</div>
         </div>
 
-        <div className="mb-6">
-          <label className="block text-sm font-medium text-gray-700 mb-2">Payment Method</label>
-          <div className="grid grid-cols-2 gap-4">
-            {paymentMethods.map((method) => (
-              <button
-                key={method.id}
-                onClick={() => setPaymentMethod(method.id)}
-                className={`p-4 border rounded-lg flex items-center space-x-3 transition-all ${
-                  paymentMethod === method.id
-                    ? 'border-orange-500 bg-orange-50 text-orange-700'
-                    : 'border-gray-300 bg-white text-gray-700'
-                }`}
-              >
-                <method.icon className="w-5 h-5" />
-                <span>{method.name}</span>
-              </button>
-            ))}
+        {ussdSent ? (
+          // USSD Sent View
+          <div className="text-center py-6">
+            <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
+              <Smartphone className="w-8 h-8 text-green-600" />
+            </div>
+            <h4 className="text-lg font-semibold text-gray-900 mb-2">Push USSD Sent!</h4>
+            <p className="text-sm text-gray-600 mb-4">
+              Please check your phone ({phoneNumber}) and approve the payment request.
+            </p>
+            <div className="bg-gray-50 rounded-lg p-4 mb-4">
+              <p className="text-xs text-gray-500 mb-1">Reference Number</p>
+              <p className="text-sm font-mono font-semibold text-gray-900">{paymentReference}</p>
+            </div>
+            <p className="text-xs text-gray-500 mb-4">
+              Your order will be confirmed once payment is approved.
+            </p>
+            <button
+              onClick={() => {
+                onPaymentComplete({ reference: paymentReference });
+                onClose();
+              }}
+              className="w-full bg-orange-500 text-white font-semibold py-3 px-6 rounded-lg hover:bg-orange-600 transition-all"
+            >
+              I've Approved the Payment
+            </button>
           </div>
-        </div>
+        ) : (
+          // Payment Form View
+          <>
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-gray-700 mb-2">Payment Method</label>
+              <div className="grid grid-cols-2 gap-4">
+                {paymentMethods.map((method) => (
+                  <button
+                    key={method.id}
+                    onClick={() => setPaymentMethod(method.id)}
+                    className={`p-4 border rounded-lg flex items-center space-x-3 transition-all ${
+                      paymentMethod === method.id
+                        ? 'border-orange-500 bg-orange-50 text-orange-700'
+                        : 'border-gray-300 bg-white text-gray-700'
+                    }`}
+                  >
+                    <method.icon className="w-5 h-5" />
+                    <span>{method.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
 
-        {paymentMethod === 'mobile' && (
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
-            <input
-              type="tel"
-              value={phoneNumber}
-              onChange={(e) => setPhoneNumber(e.target.value)}
-              placeholder="255 XXX XXX XXX"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
-            />
-          </div>
-        )}
-
-        <div className="mb-6">
-          <button
-            onClick={handlePayment}
-            disabled={isProcessing || !paymentMethod || (paymentMethod === 'mobile' && !phoneNumber)}
-            className="w-full bg-orange-500 text-white font-semibold py-3 px-6 rounded-lg hover:bg-orange-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition-all"
-          >
-            {isProcessing ? (
-              <>
-                <div className="inline-block animate-spin rounded-full h-4 w-4 border-2 border-t-transparent border-r-transparent border-b-orange-500"></div>
-                <span className="ml-2">Processing...</span>
-              </>
-            ) : (
-              <>
-                <Smartphone className="inline-block w-5 h-5 mr-2" />
-                <span>Pay TSh {orderTotal.toLocaleString()}</span>
-              </>
+            {paymentMethod === 'mobile' && (
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                <input
+                  type="tel"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  placeholder="255 XXX XXX XXX"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                />
+              </div>
             )}
-          </button>
-        </div>
 
-        <div className="text-xs text-gray-500 text-center mt-4">
-          <p>Secure payment powered by Sonicpesa</p>
-          <p className="font-semibold text-orange-600">TSh {orderTotal.toLocaleString()}</p>
-        </div>
+            <div className="mb-6">
+              <button
+                onClick={handlePayment}
+                disabled={isProcessing || !paymentMethod || (paymentMethod === 'mobile' && !phoneNumber)}
+                className="w-full bg-orange-500 text-white font-semibold py-3 px-6 rounded-lg hover:bg-orange-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition-all"
+              >
+                {isProcessing ? (
+                  <>
+                    <div className="inline-block animate-spin rounded-full h-4 w-4 border-2 border-t-transparent border-r-transparent border-b-orange-500"></div>
+                    <span className="ml-2">Processing...</span>
+                  </>
+                ) : (
+                  <>
+                    <Smartphone className="inline-block w-5 h-5 mr-2" />
+                    <span>Pay TSh {orderTotal.toLocaleString()}</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            <div className="text-xs text-gray-500 text-center mt-4">
+              <p>Secure payment powered by Sonicpesa</p>
+              <p className="font-semibold text-orange-600">TSh {orderTotal.toLocaleString()}</p>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
