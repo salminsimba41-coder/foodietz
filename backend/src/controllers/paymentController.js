@@ -78,20 +78,30 @@ const createPayment = async (req, res) => {
 
     const paymentData = await sonicpesaResponse.json();
 
-    if (paymentData.status === 'success') {
-      // Update order with payment details
-      await prisma.order.update({
-        where: { id: orderId },
-        data: {
-          paymentMethod: paymentMethod,
-          transactionId: paymentData.data?.transid || null,
-          paymentReference: paymentData.data?.reference || null,
-          paidAmount: amount,
-          status: 'PENDING',
-          paymentCompletedAt: null
-        }
-      });
+    console.log('Sonicpesa API response:', JSON.stringify(paymentData));
 
+    if (paymentData.status === 'success') {
+      console.log('Updating order with payment details...');
+      try {
+        // Update order with payment details
+        await prisma.order.update({
+          where: { id: orderId },
+          data: {
+            paymentMethod: paymentMethod,
+            transactionId: paymentData.data?.transid || null,
+            paymentReference: paymentData.data?.reference || null,
+            paidAmount: amount,
+            status: 'PENDING',
+            paymentCompletedAt: null
+          }
+        });
+        console.log('Order updated successfully');
+      } catch (updateError) {
+        console.error('Error updating order:', updateError);
+        throw updateError;
+      }
+
+      console.log('Sending success response...');
       res.status(200).json({
         success: true,
         message: 'Payment initiated successfully',
