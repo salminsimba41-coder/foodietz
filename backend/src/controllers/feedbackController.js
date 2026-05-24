@@ -106,7 +106,7 @@ const getRestaurantFeedbacks = async (req, res) => {
             table: {
               select: { name: true }
             },
-            items: {
+            orderItems: {
               include: {
                 menuItem: {
                   select: { name: true }

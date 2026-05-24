@@ -165,7 +165,7 @@ const getSalesReport = async (req, res) => {
         status: { not: 'REJECTED' }
       },
       include: {
-        items: {
+        orderItems: {
           include: {
             menuItem: { select: { name: true, category: true } }
           }
@@ -182,13 +182,13 @@ const getSalesReport = async (req, res) => {
     for (var i = 0; i < orders.length; i++) {
       totalRevenue = totalRevenue + orders[i].totalAmount;
 
-      for (var j = 0; j < orders[i].items.length; j++) {
-        var cat = orders[i].items[j].menuItem.category;
+      for (var j = 0; j < orders[i].orderItems.length; j++) {
+        var cat = orders[i].orderItems[j].menuItem.category;
         if (!categoryBreakdown[cat]) {
           categoryBreakdown[cat] = { count: 0, revenue: 0 };
         }
-        categoryBreakdown[cat].count = categoryBreakdown[cat].count + orders[i].items[j].quantity;
-        categoryBreakdown[cat].revenue = categoryBreakdown[cat].revenue + (orders[i].items[j].price * orders[i].items[j].quantity);
+        categoryBreakdown[cat].count = categoryBreakdown[cat].count + orders[i].orderItems[j].quantity;
+        categoryBreakdown[cat].revenue = categoryBreakdown[cat].revenue + (orders[i].orderItems[j].price * orders[i].orderItems[j].quantity);
       }
     }
 
