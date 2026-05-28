@@ -136,12 +136,12 @@ export default function OrderConfirmation({ order, onContinue, language }) {
 
           <div className="flex justify-between mb-3">
             <span className="text-light-text text-sm">{t(language, 'table')}</span>
-            <span className="font-medium text-dark-text">{order.table.name}</span>
+            <span className="font-medium text-dark-text">{order.table?.name || 'N/A'}</span>
           </div>
 
           <div className="flex justify-between mb-3">
             <span className="text-light-text text-sm">{t(language, 'items')}</span>
-            <span className="font-medium text-dark-text">{order.items.length} items</span>
+            <span className="font-medium text-dark-text">{(order.orderItems || []).length} items</span>
           </div>
 
           <div className="flex justify-between mb-3">
@@ -151,7 +151,7 @@ export default function OrderConfirmation({ order, onContinue, language }) {
 
           <div className="flex justify-between">
             <span className="text-light-text text-sm">Estimated Time</span>
-            <span className="font-medium text-dark-text">~{order.estimatedTime} min ⏱️</span>
+            <span className="font-medium text-dark-text">~{order.estimatedTime} min</span>
           </div>
         </motion.div>
       )}
