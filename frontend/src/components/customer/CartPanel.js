@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiX, FiPlus, FiMinus, FiTrash2, FiClock } from 'react-icons/fi';
+import { FaCheckCircle, FaUtensils } from 'react-icons/fa';
 import { useCart } from '../../context/CartContext';
 import api from '../../lib/api';
 import toast from 'react-hot-toast';
@@ -61,7 +62,7 @@ export default function CartPanel({ isOpen, onClose, restaurantId, tableId, onOr
       clearCart();
       onClose();
       if (onOrderPlaced) onOrderPlaced({ id: currentOrderId, payment: paymentData });
-      toast.success('Payment successful! Order placed! 🎉');
+      toast.success('Payment successful! Order placed!');
     } catch (error) {
       toast.error('Failed to complete order after payment');
     }
@@ -111,7 +112,7 @@ export default function CartPanel({ isOpen, onClose, restaurantId, tableId, onOr
               <div className="px-6 space-y-4">
                 {cartItems.length === 0 ? (
                   <div className="text-center py-12">
-                    <span className="text-6xl">🍽️</span>
+                    <FaUtensils className="text-6xl mx-auto text-gray-300" />
                     <p className="font-poppins font-semibold text-dark-text mt-4">{t(language, 'emptyOrder')}</p>
                     <p className="text-light-text text-sm mt-1">{t(language, 'emptyOrderSubtitle')}</p>
                   </div>
@@ -132,7 +133,7 @@ export default function CartPanel({ isOpen, onClose, restaurantId, tableId, onOr
                             <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center">
-                              <span className="text-2xl">🍽️</span>
+                              <FaUtensils className="text-2xl text-gray-400" />
                             </div>
                           )}
                         </div>

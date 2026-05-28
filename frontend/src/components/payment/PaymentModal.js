@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { X, CreditCard, Smartphone } from 'lucide-react';
+import { X, Smartphone, Banknote } from 'lucide-react';
 
 const PaymentModal = ({ isOpen, onClose, onPaymentComplete, orderTotal, orderId }) => {
   const [paymentMethod, setPaymentMethod] = useState('mobile');
@@ -11,13 +11,21 @@ const PaymentModal = ({ isOpen, onClose, onPaymentComplete, orderTotal, orderId 
 
   const paymentMethods = [
     { id: 'mobile', name: 'Mobile Money', icon: Smartphone, description: 'Tigo Pesa, M-Pesa, Airtel Money' },
-    { id: 'card', name: 'Credit/Debit Card', icon: CreditCard, description: 'Visa, Mastercard' }
+    { id: 'cash', name: 'Cash on Delivery', icon: Banknote, description: 'Pay when food arrives' }
   ];
 
   const handlePayment = async () => {
     setIsProcessing(true);
     
     try {
+      // Cash payment - complete immediately
+      if (paymentMethod === 'cash') {
+        onPaymentComplete({ paymentMethod: 'cash' });
+        onClose();
+        return;
+      }
+
+      // Mobile money payment - initiate payment
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/payment/create`, {
         method: 'POST',
         headers: {
@@ -41,7 +49,7 @@ const PaymentModal = ({ isOpen, onClose, onPaymentComplete, orderTotal, orderId 
         setPaymentReference(paymentData.data.reference);
         // Don't close modal yet - let user know to check their phone
       } else {
-        alert('Payment failed: ' + paymentData.message);
+        alert('Payment failed: ' + paymentData.message); 
       }
     } catch (error) {
       alert('Payment error: ' + error.message);
@@ -132,6 +140,17 @@ const PaymentModal = ({ isOpen, onClose, onPaymentComplete, orderTotal, orderId 
                   placeholder="255 XXX XXX XXX"
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
                 />
+                <p className="text-xs text-gray-500 mt-1">Enter your phone number to receive payment request</p>
+              </div>
+            )}
+
+            {paymentMethod === 'cash' && (
+              <div className="mb-4">
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                  <p className="text-sm text-blue-800">
+                    <strong>Cash on Delivery:</strong> You will pay when your food arrives.
+                  </p>
+                </div>
               </div>
             )}
 
@@ -145,6 +164,11 @@ const PaymentModal = ({ isOpen, onClose, onPaymentComplete, orderTotal, orderId 
                   <>
                     <div className="inline-block animate-spin rounded-full h-4 w-4 border-2 border-t-transparent border-r-transparent border-b-orange-500"></div>
                     <span className="ml-2">Processing...</span>
+                  </>
+                ) : paymentMethod === 'cash' ? (
+                  <>
+                    <Banknote className="inline-block w-5 h-5 mr-2" />
+                    <span>Place Order - Cash on Delivery</span>
                   </>
                 ) : (
                   <>
