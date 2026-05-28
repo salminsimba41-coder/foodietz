@@ -229,11 +229,11 @@ export default function KitchenDashboard() {
 
                     {/* Items */}
                     <div className="space-y-1 mb-3">
-                      {order.items.map(function(item) {
+                      {(order.orderItems || []).map(function(item) {
                         return (
                           <div key={item.id} className="flex justify-between text-sm">
                             <span className="text-dark-text">
-                              {item.menuItem.name} x{item.quantity}
+                              {item.menuItem?.name || 'Item'} x{item.quantity}
                             </span>
                             {item.notes && (
                               <span className="text-primary text-xs">({item.notes})</span>
@@ -315,10 +315,10 @@ export default function KitchenDashboard() {
                     </div>
 
                     <div className="space-y-1 mb-3">
-                      {order.items.map(function(item) {
+                      {(order.orderItems || []).map(function(item) {
                         return (
                           <div key={item.id} className="flex justify-between text-sm">
-                            <span className="text-dark-text">{item.menuItem.name} x{item.quantity}</span>
+                            <span className="text-dark-text">{item.menuItem?.name || 'Item'} x{item.quantity}</span>
                           </div>
                         );
                       })}
@@ -378,10 +378,10 @@ export default function KitchenDashboard() {
                     </div>
 
                     <div className="space-y-1 mb-3">
-                      {order.items.map(function(item) {
+                      {(order.orderItems || []).map(function(item) {
                         return (
                           <div key={item.id} className="text-sm text-dark-text">
-                            {item.menuItem.name} x{item.quantity}
+                            {item.menuItem?.name || 'Item'} x{item.quantity}
                           </div>
                         );
                       })}
