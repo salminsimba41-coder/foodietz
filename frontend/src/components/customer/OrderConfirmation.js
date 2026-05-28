@@ -64,6 +64,7 @@ export default function OrderConfirmation({ order, onContinue, language }) {
   }
 
   function formatPrice(price) {
+    if (price === undefined || price === null) return 'TZS 0';
     return 'TZS ' + price.toLocaleString();
   }
 

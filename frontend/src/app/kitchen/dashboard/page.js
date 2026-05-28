@@ -221,7 +221,7 @@ export default function KitchenDashboard() {
                     <div className="flex justify-between items-start mb-3">
                       <div>
                         <p className="font-poppins font-bold text-dark-text">#{order.orderNumber}</p>
-                        <p className="text-sm text-light-text flex items-center gap-1"><FaMapMarkerAlt /> {order.table.name}</p>
+                        <p className="text-sm text-light-text flex items-center gap-1"><FaMapMarkerAlt /> {order.table?.name || 'N/A'}</p>
                       </div>
                       <span className="text-xs text-light-text flex items-center gap-1">
                         <FiClock size={12} /> {getTimeSince(order.createdAt)}
@@ -308,7 +308,7 @@ export default function KitchenDashboard() {
                     <div className="flex justify-between items-start mb-3">
                       <div>
                         <p className="font-poppins font-bold text-dark-text">#{order.orderNumber}</p>
-                        <p className="text-sm text-light-text flex items-center gap-1"><FaMapMarkerAlt /> {order.table.name}</p>
+                        <p className="text-sm text-light-text flex items-center gap-1"><FaMapMarkerAlt /> {order.table?.name || 'N/A'}</p>
                       </div>
                       <span className="text-xs text-light-text flex items-center gap-1">
                         <FiClock size={12} /> {getTimeSince(order.createdAt)}
@@ -371,7 +371,7 @@ export default function KitchenDashboard() {
                     <div className="flex justify-between items-start mb-3">
                       <div>
                         <p className="font-poppins font-bold text-dark-text">#{order.orderNumber}</p>
-                        <p className="text-sm text-light-text flex items-center gap-1"><FaMapMarkerAlt /> {order.table.name}</p>
+                        <p className="text-sm text-light-text flex items-center gap-1"><FaMapMarkerAlt /> {order.table?.name || 'N/A'}</p>
                       </div>
                       <span className="bg-success/10 text-success text-xs font-medium px-2 py-1 rounded-full">
                         Ready! <FaBell className="inline" />
