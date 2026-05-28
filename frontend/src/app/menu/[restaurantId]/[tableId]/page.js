@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { FiStar } from 'react-icons/fi';
+import { FaStar, FaMapMarkerAlt, FaMugHot, FaPizzaSlice, FaGlassWhiskey, FaIceCream, FaCarrot, FaUtensilSpoon, FaPopcorn, FaUtensils } from 'react-icons/fa';
 import api from '../../../../lib/api';
 import { CartProvider } from '../../../../context/CartContext';
 import { LanguageProvider, useLanguage } from '../../../../context/LanguageContext';
@@ -235,11 +236,11 @@ function MenuPageContent() {
                 transition={{ delay: 0.6 }}
               >
                 <div className="flex items-center gap-1 bg-white/20 px-2 py-1 rounded-full">
-                  <span className="text-yellow-300 text-lg">⭐</span>
+                  <FaStar className="text-yellow-300 text-lg" />
                   <span className="text-white font-medium">{restaurant.rating.toFixed(1)}</span>
                 </div>
                 <div className="flex items-center gap-1 bg-white/20 px-3 py-1 rounded-full">
-                  <span className="text-white/80">📍</span>
+                  <FaMapMarkerAlt className="text-white/80" />
                   <span className="text-white font-medium">{table.name}</span>
                 </div>
               </motion.div>
@@ -294,22 +295,22 @@ function MenuPageContent() {
           <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
             {categories.map(function(category, index) {
               var categoryIcons = {
-                'Breakfast': '🍳',
-                'Main': '🍕',
-                'Drinks': '🥤',
-                'Desserts': '🍰',
-                'Salads': '🥗',
-                'Soups': '🍲',
-                'BREAKFAST': '🍳',
-                'MAIN': '🍕',
-                'DRINKS': '🥤',
-                'DESSERTS': '🍰',
-                'SALADS': '🥗',
-                'SOUPS': '🍲',
-                'SNACKS': '🍿'
+                'Breakfast': <FaMugHot />,
+                'Main': <FaPizzaSlice />,
+                'Drinks': <FaGlassWhiskey />,
+                'Desserts': <FaIceCream />,
+                'Salads': <FaCarrot />,
+                'Soups': <FaUtensilSpoon />,
+                'BREAKFAST': <FaMugHot />,
+                'MAIN': <FaPizzaSlice />,
+                'DRINKS': <FaGlassWhiskey />,
+                'DESSERTS': <FaIceCream />,
+                'SALADS': <FaCarrot />,
+                'SOUPS': <FaUtensilSpoon />,
+                'SNACKS': <FaPopcorn />
               };
               
-              var icon = categoryIcons[category] || '🍽️';
+              var icon = categoryIcons[category] || <FaUtensils />;
               var isSelected = selectedCategory === category;
               
               return (
@@ -346,7 +347,7 @@ function MenuPageContent() {
               whileHover={{ scale: selectedCategory === 'ALL' ? 1.05 : 1.02 }}
               whileTap={{ scale: 0.95 }}
             >
-              <span className="text-xl">🍽️</span>
+              <FaUtensils className="text-xl" />
               <span className="font-poppins font-medium">{t(language, 'all')}</span>
             </motion.button>
           </div>
