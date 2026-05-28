@@ -16,6 +16,7 @@ export default function CartPanel({ isOpen, onClose, restaurantId, tableId, onOr
   var [isPlacing, setIsPlacing] = useState(false);
   var [showPaymentModal, setShowPaymentModal] = useState(false);
   var [currentOrderId, setCurrentOrderId] = useState(null);
+  var [currentOrder, setCurrentOrder] = useState(null);
 
   function formatPrice(price) {
     return 'TZS ' + price.toLocaleString();
@@ -47,6 +48,7 @@ export default function CartPanel({ isOpen, onClose, restaurantId, tableId, onOr
 
       if (response.data.success) {
         setCurrentOrderId(response.data.data.id);
+        setCurrentOrder(response.data.data);  // Store full order data
         setShowPaymentModal(true);
       }
     } catch (error) {
@@ -61,7 +63,8 @@ export default function CartPanel({ isOpen, onClose, restaurantId, tableId, onOr
     try {
       clearCart();
       onClose();
-      if (onOrderPlaced) onOrderPlaced({ id: currentOrderId, payment: paymentData });
+      // Pass full order data with payment info
+      if (onOrderPlaced) onOrderPlaced({ ...currentOrder, payment: paymentData });
       toast.success('Payment successful! Order placed!');
     } catch (error) {
       toast.error('Failed to complete order after payment');
