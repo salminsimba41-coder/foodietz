@@ -136,11 +136,19 @@ const PaymentModal = ({ isOpen, onClose, onPaymentComplete, orderTotal, orderId 
                 <input
                   type="tel"
                   value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
-                  placeholder="255 XXX XXX XXX"
+                  onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, ''))}
+                  placeholder="255XXXXXXXXX (e.g., 255712345678)"
+                  maxLength="12"
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
                 />
-                <p className="text-xs text-gray-500 mt-1">Enter your phone number to receive payment request</p>
+                <p className="text-xs text-gray-500 mt-1">
+                  Format: 255 followed by 9 digits (e.g., 255712345678)
+                </p>
+                {phoneNumber && !phoneNumber.match(/^255\d{9}$/) && (
+                  <p className="text-xs text-red-500 mt-1">
+                    ⚠️ Invalid format. Must be 255XXXXXXXXX (12 digits total)
+                  </p>
+                )}
               </div>
             )}
 
@@ -157,7 +165,7 @@ const PaymentModal = ({ isOpen, onClose, onPaymentComplete, orderTotal, orderId 
             <div className="mb-6">
               <button
                 onClick={handlePayment}
-                disabled={isProcessing || !paymentMethod || (paymentMethod === 'mobile' && !phoneNumber)}
+                disabled={isProcessing || !paymentMethod || (paymentMethod === 'mobile' && !phoneNumber.match(/^255\d{9}$/))}
                 className="w-full bg-orange-500 text-white font-semibold py-3 px-6 rounded-lg hover:bg-orange-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition-all"
               >
                 {isProcessing ? (
