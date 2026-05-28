@@ -100,6 +100,7 @@ export default function OrderTracking({ order, onFeedback, language }) {
   }
 
   function formatPrice(price) {
+    if (price === undefined || price === null) return 'TZS 0';
     return 'TZS ' + price.toLocaleString();
   }
 
@@ -278,16 +279,16 @@ export default function OrderTracking({ order, onFeedback, language }) {
         <h3 className="font-poppins font-semibold text-dark-text mb-4">{t(language, 'yourOrder')}</h3>
         
         <div className="space-y-3">
-          {currentOrder.items.map(function(item, index) {
+          {(currentOrder.orderItems || []).map(function(item, index) {
             return (
               <div key={index} className="flex justify-between items-center">
                 <div className="flex-1">
                   <p className="font-poppins font-medium text-dark-text text-sm">
-                    {item.quantity}x {item.name}
+                    {item.quantity}x {item.menuItem?.name || 'Item'}
                   </p>
-                  {item.customizations && (
+                  {item.notes && (
                     <p className="text-xs text-light-text mt-1">
-                      {item.customizations.join(', ')}
+                      Note: {item.notes}
                     </p>
                   )}
                 </div>
