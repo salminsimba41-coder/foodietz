@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiClock, FiX, FiLogOut, FiVolume2, FiVolumeX } from 'react-icons/fi';
+import { FaCheck, FaCheckCircle, FaMapMarkerAlt, FaStickyNote, FaClock, FaUtensils, FaBell } from 'react-icons/fa';
 import api from '../../../lib/api';
 import { getSocket } from '../../../lib/socket';
 import toast from 'react-hot-toast';
@@ -181,19 +182,19 @@ export default function KitchenDashboard() {
       <div className="px-6 py-4 flex gap-4 overflow-x-auto">
         <div className="flex-shrink-0 bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-center min-w-[100px]">
           <p className="text-2xl font-poppins font-bold text-danger">{counts.new}</p>
-          <p className="text-xs text-danger font-medium">🔴 New</p>
+          <p className="text-xs text-danger font-medium flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-500"></span> New</p>
         </div>
         <div className="flex-shrink-0 bg-yellow-50 border border-yellow-200 rounded-xl px-4 py-3 text-center min-w-[100px]">
           <p className="text-2xl font-poppins font-bold text-warning">{counts.preparing}</p>
-          <p className="text-xs text-warning font-medium">🟡 Preparing</p>
+          <p className="text-xs text-warning font-medium flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-yellow-500"></span> Preparing</p>
         </div>
         <div className="flex-shrink-0 bg-green-50 border border-green-200 rounded-xl px-4 py-3 text-center min-w-[100px]">
           <p className="text-2xl font-poppins font-bold text-success">{counts.ready}</p>
-          <p className="text-xs text-success font-medium">🟢 Ready</p>
+          <p className="text-xs text-success font-medium flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-green-500"></span> Ready</p>
         </div>
         <div className="flex-shrink-0 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-center min-w-[100px]">
           <p className="text-2xl font-poppins font-bold text-light-text">{counts.served}</p>
-          <p className="text-xs text-light-text font-medium">✅ Served</p>
+          <p className="text-xs text-light-text font-medium flex items-center gap-1"><FaCheckCircle /> Served</p>
         </div>
       </div>
 
@@ -203,7 +204,7 @@ export default function KitchenDashboard() {
         {/* NEW ORDERS Column */}
         <div>
           <h2 className="font-poppins font-bold text-lg text-danger mb-4">
-            🔴 New Orders ({counts.new})
+            <span className="inline-block w-3 h-3 rounded-full bg-red-500 mr-2"></span>New Orders ({counts.new})
           </h2>
           <div className="space-y-4">
             <AnimatePresence>
@@ -220,7 +221,7 @@ export default function KitchenDashboard() {
                     <div className="flex justify-between items-start mb-3">
                       <div>
                         <p className="font-poppins font-bold text-dark-text">#{order.orderNumber}</p>
-                        <p className="text-sm text-light-text">📍 {order.table.name}</p>
+                        <p className="text-sm text-light-text flex items-center gap-1"><FaMapMarkerAlt /> {order.table.name}</p>
                       </div>
                       <span className="text-xs text-light-text flex items-center gap-1">
                         <FiClock size={12} /> {getTimeSince(order.createdAt)}
@@ -246,13 +247,13 @@ export default function KitchenDashboard() {
                     {/* Special Note */}
                     {order.specialNote && (
                       <div className="bg-primary-light rounded-lg p-2 mb-3">
-                        <p className="text-xs text-primary">📝 {order.specialNote}</p>
+                        <p className="text-xs text-primary flex items-center gap-1"><FaStickyNote /> {order.specialNote}</p>
                       </div>
                     )}
 
                     <div className="flex justify-between items-center mb-3">
                       <span className="font-bold text-dark-text">{formatPrice(order.totalAmount)}</span>
-                      <span className="text-xs text-light-text">⏱️ ~{order.estimatedTime} min</span>
+                      <span className="text-xs text-light-text flex items-center gap-1"><FaClock /> ~{order.estimatedTime} min</span>
                     </div>
 
                     {/* Action Buttons */}
@@ -261,7 +262,7 @@ export default function KitchenDashboard() {
                         onClick={function() { updateStatus(order.id, 'PREPARING'); }}
                         className="flex-1 bg-warning text-white font-medium py-2 rounded-xl text-sm hover:bg-yellow-600 transition-colors"
                       >
-                        🟡 Start Preparing
+                        Start Preparing
                       </button>
                       <button
                         onClick={function() {
@@ -307,7 +308,7 @@ export default function KitchenDashboard() {
                     <div className="flex justify-between items-start mb-3">
                       <div>
                         <p className="font-poppins font-bold text-dark-text">#{order.orderNumber}</p>
-                        <p className="text-sm text-light-text">📍 {order.table.name}</p>
+                        <p className="text-sm text-light-text flex items-center gap-1"><FaMapMarkerAlt /> {order.table.name}</p>
                       </div>
                       <span className="text-xs text-light-text flex items-center gap-1">
                         <FiClock size={12} /> {getTimeSince(order.createdAt)}
@@ -326,7 +327,7 @@ export default function KitchenDashboard() {
 
                     {order.specialNote && (
                       <div className="bg-primary-light rounded-lg p-2 mb-3">
-                        <p className="text-xs text-primary">📝 {order.specialNote}</p>
+                        <p className="text-xs text-primary flex items-center gap-1"><FaStickyNote /> {order.specialNote}</p>
                       </div>
                     )}
 
@@ -334,7 +335,7 @@ export default function KitchenDashboard() {
                       onClick={function() { updateStatus(order.id, 'READY'); }}
                       className="w-full bg-success text-white font-medium py-2 rounded-xl text-sm hover:bg-green-600 transition-colors"
                     >
-                      🟢 Mark Ready
+                      Mark Ready
                     </button>
                   </motion.div>
                 );
@@ -343,7 +344,7 @@ export default function KitchenDashboard() {
 
             {orders.preparing.length === 0 && (
               <div className="text-center py-8 text-light-text bg-white rounded-2xl">
-                <span className="text-4xl">👨‍🍳</span>
+                <FaUtensils className="text-4xl mx-auto" />
                 <p className="mt-2 text-sm">Nothing cooking</p>
               </div>
             )}
@@ -353,7 +354,7 @@ export default function KitchenDashboard() {
         {/* READY Column */}
         <div>
           <h2 className="font-poppins font-bold text-lg text-success mb-4">
-            🟢 Ready ({counts.ready})
+            <span className="inline-block w-3 h-3 rounded-full bg-green-500 mr-2"></span>Ready ({counts.ready})
           </h2>
           <div className="space-y-4">
             <AnimatePresence>
@@ -370,10 +371,10 @@ export default function KitchenDashboard() {
                     <div className="flex justify-between items-start mb-3">
                       <div>
                         <p className="font-poppins font-bold text-dark-text">#{order.orderNumber}</p>
-                        <p className="text-sm text-light-text">📍 {order.table.name}</p>
+                        <p className="text-sm text-light-text flex items-center gap-1"><FaMapMarkerAlt /> {order.table.name}</p>
                       </div>
                       <span className="bg-success/10 text-success text-xs font-medium px-2 py-1 rounded-full">
-                        Ready! 🎉
+                        Ready! <FaBell className="inline" />
                       </span>
                     </div>
 
@@ -391,7 +392,7 @@ export default function KitchenDashboard() {
                       onClick={function() { updateStatus(order.id, 'SERVED'); }}
                       className="w-full bg-gray-800 text-white font-medium py-2 rounded-xl text-sm hover:bg-gray-900 transition-colors"
                     >
-                      ✅ Mark Served
+                      <FaCheck className="inline mr-1" /> Mark Served
                     </button>
                   </motion.div>
                 );
@@ -400,7 +401,7 @@ export default function KitchenDashboard() {
 
             {orders.ready.length === 0 && (
               <div className="text-center py-8 text-light-text bg-white rounded-2xl">
-                <span className="text-4xl">🍽️</span>
+                <FaUtensils className="text-4xl mx-auto" />
                 <p className="mt-2 text-sm">No orders ready</p>
               </div>
             )}
