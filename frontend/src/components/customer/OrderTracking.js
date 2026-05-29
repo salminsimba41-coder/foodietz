@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { FiClock, FiCheck, FiX } from 'react-icons/fi';
+import { FaClipboardList, FaFire, FaUtensils, FaCheckCircle, FaBell, FaSmileBeam, FaStar } from 'react-icons/fa';
 import { getSocket } from '../../lib/socket';
 import api from '../../lib/api';
 import { t } from '../../lib/translations';
@@ -10,10 +11,10 @@ import { t } from '../../lib/translations';
 function getStatusSteps(language) {
   var lang = language || 'en';
   return [
-    { key: 'PLACED', label: t(lang, 'statusPlaced'), icon: '📋', message: t(lang, 'statusPlacedMsg') },
-    { key: 'PREPARING', label: t(lang, 'statusPreparing'), icon: '👨‍🍳', message: t(lang, 'statusPreparingMsg') },
-    { key: 'READY', label: t(lang, 'statusReady'), icon: '🍽️', message: t(lang, 'statusReadyMsg') },
-    { key: 'SERVED', label: t(lang, 'statusServed'), icon: '✅', message: t(lang, 'statusServedMsg') }
+    { key: 'PLACED', label: t(lang, 'statusPlaced'), icon: FaClipboardList, message: t(lang, 'statusPlacedMsg') },
+    { key: 'PREPARING', label: t(lang, 'statusPreparing'), icon: FaFire, message: t(lang, 'statusPreparingMsg') },
+    { key: 'READY', label: t(lang, 'statusReady'), icon: FaUtensils, message: t(lang, 'statusReadyMsg') },
+    { key: 'SERVED', label: t(lang, 'statusServed'), icon: FaCheckCircle, message: t(lang, 'statusServedMsg') }
   ];
 }
 
@@ -182,7 +183,7 @@ export default function OrderTracking({ order, onFeedback, language }) {
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 200 }}
         >
-          <span className="text-5xl">🎉</span>
+          <FaBell className="text-5xl text-success mx-auto" />
           <h2 className="font-poppins font-bold text-xl text-success mt-2">
             {t(language, 'yourFoodReady')}
           </h2>
@@ -199,7 +200,7 @@ export default function OrderTracking({ order, onFeedback, language }) {
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
         >
-          <span className="text-5xl">😋</span>
+          <FaSmileBeam className="text-5xl text-success mx-auto" />
           <h2 className="font-poppins font-bold text-xl text-success mt-2">
             {t(language, 'enjoyMeal')}
           </h2>
@@ -238,7 +239,7 @@ export default function OrderTracking({ order, onFeedback, language }) {
                     {isCompleted ? (
                       <FiCheck className="text-white" size={20} />
                     ) : (
-                      <span>{step.icon}</span>
+                      <step.icon className="text-white" size={18} />
                     )}
                   </motion.div>
 
@@ -260,7 +261,7 @@ export default function OrderTracking({ order, onFeedback, language }) {
                   </p>
                   <p className={'text-xs mt-0.5 ' +
                     (isCurrent ? 'text-primary' : 'text-light-text')}>
-                    {isCurrent ? step.message : isCompleted ? 'Done ✅' : 'Waiting...'}
+                    {isCurrent ? step.message : isCompleted ? <><FaCheckCircle className="inline mr-1" /> Done</> : 'Waiting...'}
                   </p>
                 </div>
               </div>
@@ -321,7 +322,7 @@ export default function OrderTracking({ order, onFeedback, language }) {
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
         >
-          {t(language, 'rateExperience')} ⭐
+          {t(language, 'rateExperience')}
         </motion.button>
       )}
     </div>
