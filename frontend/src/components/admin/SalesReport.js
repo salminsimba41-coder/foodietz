@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { FaChartBar, FaBox, FaCheckCircle, FaTimesCircle, FaClock, FaMugHot, FaPizzaSlice, FaGlassWhiskey, FaIceCream, FaCarrot, FaUtensilSpoon, FaPopcorn, FaUtensils } from 'react-icons/fa';
 import api from '../../lib/api';
 import toast from 'react-hot-toast';
 
@@ -36,13 +37,13 @@ export default function SalesReport() {
   }
 
   var categoryIcons = {
-    BREAKFAST: '🍳',
-    MAIN: '🍕',
-    DRINKS: '🥤',
-    DESSERTS: '🍰',
-    SALADS: '🥗',
-    SOUPS: '🍲',
-    SNACKS: '🍿'
+    BREAKFAST: FaMugHot,
+    MAIN: FaPizzaSlice,
+    DRINKS: FaGlassWhiskey,
+    DESSERTS: FaIceCream,
+    SALADS: FaCarrot,
+    SOUPS: FaUtensilSpoon,
+    SNACKS: FaPopcorn
   };
 
   if (loading) {
@@ -64,7 +65,7 @@ export default function SalesReport() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <div>
-          <h1 className="font-poppins font-bold text-2xl text-dark-text">📊 Sales Report</h1>
+          <h1 className="font-poppins font-bold text-2xl text-dark-text flex items-center gap-2"><FaChartBar className="text-primary" /> Sales Report</h1>
           <p className="text-light-text text-sm mt-1">Track your restaurant performance</p>
         </div>
 
@@ -144,8 +145,8 @@ export default function SalesReport() {
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.4 }}
           >
-            <h3 className="font-poppins font-bold text-lg text-dark-text mb-4">
-              📊 Sales by Category
+            <h3 className="font-poppins font-bold text-lg text-dark-text mb-4 flex items-center gap-2">
+              <FaChartBar className="text-primary" /> Sales by Category
             </h3>
 
             {Object.keys(report.categoryBreakdown).length > 0 ? (
@@ -159,7 +160,7 @@ export default function SalesReport() {
                     <div key={cat}>
                       <div className="flex items-center justify-between mb-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-lg">{categoryIcons[cat] || '🍽️'}</span>
+                          <span className="text-lg">{(() => { var Icon = categoryIcons[cat] || FaUtensils; return <Icon className="text-primary" size={20} />; })()}</span>
                           <span className="font-medium text-dark-text text-sm">
                             {cat.charAt(0) + cat.slice(1).toLowerCase()}
                           </span>
@@ -197,8 +198,8 @@ export default function SalesReport() {
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.5 }}
           >
-            <h3 className="font-poppins font-bold text-lg text-dark-text mb-4">
-              📦 Recent Orders
+            <h3 className="font-poppins font-bold text-lg text-dark-text mb-4 flex items-center gap-2">
+              <FaBox className="text-primary" /> Recent Orders
             </h3>
 
             {report.orders && report.orders.length > 0 ? (
@@ -220,11 +221,15 @@ export default function SalesReport() {
                             <span className="font-medium text-dark-text text-sm">#{order.orderNumber}</span>
                           </td>
                           <td className="py-3 pr-4">
-                            <span className="text-light-text text-sm">{order.items.length} items</span>
+                            <span className="text-light-text text-sm">{(order.orderItems || []).length} items</span>
                           </td>
                           <td className="py-3 pr-4">
                             <span className="text-xs font-medium">
-                              {order.status === 'SERVED' ? '✅' : order.status === 'REJECTED' ? '❌' : '⏳'} {order.status}
+                              {(() => {
+                                if (order.status === 'SERVED') return <><FaCheckCircle className="inline text-success mr-1" /> {order.status}</>;
+                                if (order.status === 'REJECTED') return <><FaTimesCircle className="inline text-danger mr-1" /> {order.status}</>;
+                                return <><FaClock className="inline text-warning mr-1" /> {order.status}</>;
+                              })()}
                             </span>
                           </td>
                           <td className="py-3 text-right">
