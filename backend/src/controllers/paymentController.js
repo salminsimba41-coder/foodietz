@@ -78,7 +78,15 @@ const createPayment = async (req, res) => {
 
     const paymentData = await sonicpesaResponse.json();
 
-    console.log('Sonicpesa API response:', JSON.stringify(paymentData));
+    console.log('Sonicpesa API response status:', sonicpesaResponse.status);
+    console.log('Sonicpesa API response:', JSON.stringify(paymentData, null, 2));
+    console.log('Request body sent:', JSON.stringify({
+      buyer_email: email || 'customer@foodietz.com',
+      buyer_name: customerName || 'FoodieTz Customer',
+      buyer_phone: phone,
+      amount: Math.round(amount),
+      currency: 'TZS'
+    }, null, 2));
 
     if (paymentData.status === 'success') {
       console.log('Updating order with payment details...');
@@ -118,10 +126,11 @@ const createPayment = async (req, res) => {
         }
       });
     } else {
+      console.error('Payment initiation failed:', paymentData);
       res.status(400).json({
         success: false,
-        message: 'Payment initiation failed',
-        error: paymentData.message || 'Unknown error'
+        message: 'Payment initiation failed: ' + (paymentData.message || paymentData.error || JSON.stringify(paymentData)),
+        error: paymentData
       });
     }
   } catch (error) {
