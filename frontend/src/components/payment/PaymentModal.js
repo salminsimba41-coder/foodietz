@@ -1,6 +1,6 @@
 'use client';
-import { useState } from 'react';
-import { X, Smartphone, Banknote } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { X, Smartphone, Banknote, Loader2, CheckCircle } from 'lucide-react';
 
 const PaymentModal = ({ isOpen, onClose, onPaymentComplete, orderTotal, orderId }) => {
   const [paymentMethod, setPaymentMethod] = useState('mobile');
@@ -8,6 +8,7 @@ const PaymentModal = ({ isOpen, onClose, onPaymentComplete, orderTotal, orderId 
   const [isProcessing, setIsProcessing] = useState(false);
   const [ussdSent, setUssdSent] = useState(false);
   const [paymentReference, setPaymentReference] = useState('');
+  const [paymentStatus, setPaymentStatus] = useState('pending'); // pending, checking, paid, failed
 
   const paymentMethods = [
     { id: 'mobile', name: 'Mobile Money', icon: Smartphone, description: 'Tigo Pesa, M-Pesa, Airtel Money' },
@@ -47,7 +48,8 @@ const PaymentModal = ({ isOpen, onClose, onPaymentComplete, orderTotal, orderId 
         // Push USSD sent successfully
         setUssdSent(true);
         setPaymentReference(paymentData.data.reference);
-        // Don't close modal yet - let user know to check their phone
+        // Start polling for payment status
+        startPaymentPolling(orderId);
       } else {
         alert('Payment failed: ' + paymentData.message); 
       }
@@ -56,6 +58,61 @@ const PaymentModal = ({ isOpen, onClose, onPaymentComplete, orderTotal, orderId 
     } finally {
       setIsProcessing(false);
     }
+  };
+
+  // Poll for payment status
+  const startPaymentPolling = (orderId) => {
+    let attempts = 0;
+    const maxAttempts = 60; // Poll for 2 minutes (every 2 seconds)
+    
+    const checkStatus = async () => {
+      attempts++;
+      
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/orders/track/${orderId}`);
+        const data = await response.json();
+        
+        if (data.success && data.data) {
+          const order = data.data;
+          
+          // Check if payment is confirmed
+          if (order.status === 'PAID' || order.paymentStatus === 'COMPLETED') {
+            setPaymentStatus('paid');
+            // Wait a moment to show success, then complete
+            setTimeout(() => {
+              onPaymentComplete({ 
+                reference: paymentReference,
+                status: 'paid',
+                order: order
+              });
+              onClose();
+            }, 1500);
+            return;
+          }
+          
+          // Check if order was rejected/cancelled
+          if (order.status === 'REJECTED' || order.status === 'CANCELLED') {
+            setPaymentStatus('failed');
+            return;
+          }
+        }
+        
+        // Continue polling if not max attempts
+        if (attempts < maxAttempts && paymentStatus !== 'paid') {
+          setTimeout(checkStatus, 2000); // Check every 2 seconds
+        } else if (attempts >= maxAttempts) {
+          setPaymentStatus('timeout');
+        }
+      } catch (error) {
+        console.error('Payment status check error:', error);
+        if (attempts < maxAttempts) {
+          setTimeout(checkStatus, 2000);
+        }
+      }
+    };
+    
+    // Start checking after 5 seconds (give time for user to enter PIN)
+    setTimeout(checkStatus, 5000);
   };
 
   if (!isOpen) return null;
@@ -81,31 +138,79 @@ const PaymentModal = ({ isOpen, onClose, onPaymentComplete, orderTotal, orderId 
         </div>
 
         {ussdSent ? (
-          // USSD Sent View
+          // USSD Sent View - Auto-detect payment
           <div className="text-center py-6">
-            <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
-              <Smartphone className="w-8 h-8 text-green-600" />
-            </div>
-            <h4 className="text-lg font-semibold text-gray-900 mb-2">Push USSD Sent!</h4>
-            <p className="text-sm text-gray-600 mb-4">
-              Please check your phone ({phoneNumber}) and approve the payment request.
-            </p>
-            <div className="bg-gray-50 rounded-lg p-4 mb-4">
-              <p className="text-xs text-gray-500 mb-1">Reference Number</p>
-              <p className="text-sm font-mono font-semibold text-gray-900">{paymentReference}</p>
-            </div>
-            <p className="text-xs text-gray-500 mb-4">
-              Your order will be confirmed once payment is approved.
-            </p>
-            <button
-              onClick={() => {
-                onPaymentComplete({ reference: paymentReference });
-                onClose();
-              }}
-              className="w-full bg-orange-500 text-white font-semibold py-3 px-6 rounded-lg hover:bg-orange-600 transition-all"
-            >
-              I've Approved the Payment
-            </button>
+            {paymentStatus === 'paid' ? (
+              // Payment Successful
+              <>
+                <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
+                  <CheckCircle className="w-8 h-8 text-green-600" />
+                </div>
+                <h4 className="text-lg font-semibold text-gray-900 mb-2">Payment Successful!</h4>
+                <p className="text-sm text-gray-600 mb-4">
+                  Your payment has been confirmed. Redirecting...
+                </p>
+              </>
+            ) : paymentStatus === 'failed' ? (
+              // Payment Failed
+              <>
+                <div className="mx-auto w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
+                  <X className="w-8 h-8 text-red-600" />
+                </div>
+                <h4 className="text-lg font-semibold text-gray-900 mb-2">Payment Failed</h4>
+                <p className="text-sm text-gray-600 mb-4">
+                  The payment was not completed. Please try again.
+                </p>
+                <button
+                  onClick={() => {
+                    setUssdSent(false);
+                    setPaymentStatus('pending');
+                  }}
+                  className="w-full bg-orange-500 text-white font-semibold py-3 px-6 rounded-lg hover:bg-orange-600 transition-all"
+                >
+                  Try Again
+                </button>
+              </>
+            ) : paymentStatus === 'timeout' ? (
+              // Timeout
+              <>
+                <div className="mx-auto w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mb-4">
+                  <Smartphone className="w-8 h-8 text-yellow-600" />
+                </div>
+                <h4 className="text-lg font-semibold text-gray-900 mb-2">Checking Timeout</h4>
+                <p className="text-sm text-gray-600 mb-4">
+                  We couldn't confirm your payment. If you already paid, don't worry - it will still be processed.
+                </p>
+                <button
+                  onClick={() => {
+                    onPaymentComplete({ reference: paymentReference, status: 'pending' });
+                    onClose();
+                  }}
+                  className="w-full bg-orange-500 text-white font-semibold py-3 px-6 rounded-lg hover:bg-orange-600 transition-all"
+                >
+                  Continue
+                </button>
+              </>
+            ) : (
+              // Waiting for payment
+              <>
+                <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
+                  <Loader2 className="w-8 h-8 text-green-600 animate-spin" />
+                </div>
+                <h4 className="text-lg font-semibold text-gray-900 mb-2">Push USSD Sent!</h4>
+                <p className="text-sm text-gray-600 mb-4">
+                  Please check your phone ({phoneNumber}) and approve the payment request.
+                </p>
+                <div className="bg-gray-50 rounded-lg p-4 mb-4">
+                  <p className="text-xs text-gray-500 mb-1">Reference Number</p>
+                  <p className="text-sm font-mono font-semibold text-gray-900">{paymentReference}</p>
+                </div>
+                <p className="text-xs text-gray-500 mb-4">
+                  <Loader2 className="inline w-3 h-3 mr-1 animate-spin" />
+                  Waiting for payment confirmation...
+                </p>
+              </>
+            )}
           </div>
         ) : (
           // Payment Form View
